@@ -216,7 +216,7 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <div class="box hide" id="lgl"><p>MINA LIGOR</p><div id="lgm">INGA ÄNNU</div></div>
  <div class="box" id="gst"><p>I SPELET JUST NU</p><div id="gstn">LADDAR...</div><div id="plst" class="hide"></div></div>
  <div class="box" id="nmbox"><p>DITT NAMN</p><input id="nm" maxlength="10" placeholder="NAMN"><div id="mtm" class="hide"></div></div>
- <div style="font-size:7px;color:var(--mu)">VERSION 2026-11-20 · CUPFIX3</div>
+ <div style="font-size:7px;color:var(--mu)">VERSION 2026-11-20 · REGLER1</div>
  <div class="box hide" id="lout"><div class="ml2"><div class="ml2l"><div class="ml2n wr" id="loutt"></div></div><button id="lob" class="dn">LOGGA UT</button></div></div>
 </div>
 <div id="tour" class="hide">
@@ -892,7 +892,7 @@ function updateTurns(docs){
  docs.forEach(d=>{const m=d.data();if(!m||!m.p||d.id===code)return;const t=turnOf(m);if(t&&m.p[t.w]===meId)L.push({id:d.id,m,t})});
  el.classList.toggle("hide",!L.length);
  if(L.length){el.appendChild(mkE("p","DIN TUR ("+L.length+")"));
-  L.forEach(q=>{const o=q.m.p[0]===meId?0:1,r=mkE("div",null,"ml2"),l=mkE("div",null,"ml2l");l.appendChild(mkE("div",(q.t.need==="shoot"?"SLÅ MOT ":"RÄDDA MOT ")+String((q.m.n||[])[1-o]||"?"),"ml2n"));{const sd=mkE("div",q.id,"ml2s");if(q.m.tn&&cupCode(q.m.tn.c)&&q.m.ku&&!isAI(q.m.p[0])&&!isAI(q.m.p[1])){sd.className="ml2s kclk";sd.dataset.ku=q.m.ku;sd.dataset.pre=q.id+" · "}l.appendChild(sd)};r.appendChild(l);r.appendChild(btnE("▸",()=>{ls("name",myName());join(q.id)},"go"));el.appendChild(r)})}
+  L.forEach(q=>{const o=q.m.p[0]===meId?0:1,r=mkE("div",null,"ml2"),l=mkE("div",null,"ml2l");l.appendChild(mkE("div",(q.t.need==="shoot"?"SLÅ MOT ":"RÄDDA MOT ")+String((q.m.n||[])[1-o]||"?"),"ml2n"));{const sd=mkE("div",q.id,"ml2s");l.appendChild(sd)};r.appendChild(l);r.appendChild(btnE("▸",()=>{ls("name",myName());join(q.id)},"go"));el.appendChild(r)})}
  const n=L.length,base="STRAFFSPARK";
  if(blinkT){clearInterval(blinkT);blinkT=null}
  document.title=n?"("+n+") DIN TUR · "+base:base;
@@ -954,10 +954,10 @@ function renderMine(docs){
  docs.forEach(d=>{const m=d.data();if(!m||!m.p||overM(m))return;n++;
   const dn=(m.kicks||[]).filter(k=>k.save!==undefined).length,o=m.p[0]===meId?1:0,mine=(t0=>t0&&m.p[t0.w]===meId)(turnOf(m)),ch=[];
   if(mine)ch.push(["DIN TUR",1]);if(m.tr)ch.push(["TRÄNING",0]);if(!m.p[1])ch.push(["VÄNTAR",0]);
-  row((m.p[1]||m.tn)?"MOT "+((m.n||[])[o]||"?"):"VÄNTAR PÅ MOTSPELARE",dn+"/10 · "+d.id,ch,()=>{ls("name",myName());join(d.id)},(!m.tn&&!m.lg)?()=>delMatch(d.id):null,(m.tn&&cupCode(m.tn.c)&&m.ku&&!isAI(m.p[0])&&!isAI(m.p[1])&&(m.kicks||[]).length)?m.ku:0)});
+  row((m.p[1]||m.tn)?"MOT "+((m.n||[])[o]||"?"):"VÄNTAR PÅ MOTSPELARE",dn+"/10 · "+d.id,ch,()=>{ls("name",myName());join(d.id)},(!m.tn&&!m.lg)?()=>delMatch(d.id):null,0)});
  const ids=new Set(docs.map(d=>d.id));
  TDOCS.forEach(d=>{const t=d.data();if(!t||t.st!=="run"||!t.pl)return;const tl=t.name||d.id;
-  const add=(key,e,label)=>{if(!e||e.w||!e.a||!e.b||(e.a!==meId&&e.b!==meId)||ids.has(d.id+"-"+key))return;
+  const add=(key,e,label)=>{if(!e||e.w||!e.a||!e.b||e.a==="DL"||e.b==="DL"||(e.a!==meId&&e.b!==meId)||ids.has(d.id+"-"+key))return;
    const op=e.a===meId?e.b:e.a,on=String(((t.pl||{})[op]||{}).n||"?");
    row("MOT "+on,label+(e.dl?" · FRIST "+new Date(e.dl).toLocaleString("sv-SE",{weekday:"short",hour:"2-digit",minute:"2-digit"}).toUpperCase():""),[],()=>playTourX(d.id,key),null);n++};
   if(t.gs&&t.ph==="g")Object.keys(t.gm||{}).forEach(k=>add("G"+k,t.gm[k],tl+" · GRUPP "+t.gm[k].g));
@@ -1344,14 +1344,14 @@ const ADMIN_NAMES=["richardthyr"];
 const roman=n=>{let r="";[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]].forEach(([v,x])=>{while(n>=v){r+=x;n-=v}});return r};
 const SWC_START=new Date(2026,9,26),swcId=n=>"SWC"+String(n).padStart(2,"0"),isAdmin=()=>acct()&&ADMIN_NAMES.includes(String(aName()).toLowerCase());
 function swcInfo(now){
- const d=new Date(now),mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7),n=Math.round((mon-SWC_START)/6048e5)+1,s=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+3).getTime();
- const dd=x=>new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+x[0],x[1]||0).getTime();
- return{n,s,g:dd([5,14]),k:dd([8,0])};
+ const d=new Date(now),mon=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7),n=Math.round((mon-SWC_START)/6048e5)+1,s=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+4,15).getTime();
+ const dd=x=>new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+x[0],x[1]||0,x[2]||0).getTime();
+ return{n,c:dd([4,14]),s,g:dd([5,14]),k:dd([6,23,59])};
 }
 async function mkSwc(){
  const I=swcInfo(Date.now());if(I.n<1||Date.now()>=I.s||!isAdmin())return;
  const id=swcId(I.n);ls("name",myName());
- try{if((await db.doc("tournaments/"+id).get()).exists){renderSwc();return}await db.doc("tournaments/"+id).set({o:meId,name:"STRAFFSPARK CUP "+roman(I.n),sz:16,mx:32,tod:myTod,st:"lobby",u:[meId],pl:{[meId]:{n:myName(),t:TEAMS[myCol]}},m:{},gs:true,gz:4,ga:2,ks:8,gdl:I.g,kdl:I.k,swc:{n:I.n,c:I.s,s:I.s},t:Date.now()});renderSwc()}
+ try{if((await db.doc("tournaments/"+id).get()).exists){renderSwc();return}await db.doc("tournaments/"+id).set({o:meId,name:"STRAFFSPARK CUP "+roman(I.n),sz:16,mx:32,tod:myTod,st:"lobby",u:[meId],pl:{[meId]:{n:myName(),t:TEAMS[myCol]}},m:{},gs:true,gz:4,ga:2,ks:8,gdl:I.g,kdl:I.k,swc:{n:I.n,c:I.c,s:I.s},t:Date.now()});renderSwc()}
  catch(e){$("err").textContent="KUNDE INTE SKAPA CUPEN: "+(e.message||e.code)}
 }
 function cupSize(t){
@@ -1388,15 +1388,15 @@ async function renderSwc(){
  if(!t){
   if(now>=I.s)el.appendChild(mkE("p","INGEN CUP DENNA VECKA."));
   else if(isAdmin())el.appendChild(btnE("SKAPA CUPEN",mkSwc));
-  else el.appendChild(mkE("p","ANMÄLAN ÖPPNAS SNART. DEN STÄNGS TORSDAG 00:00."));
+  else el.appendChild(mkE("p","ANMÄLAN ÖPPNAS MÅNDAG 00:01 OCH STÄNGS FREDAG 14:00."));
   return}
  const lob=t.st==="lobby";
  const cs=document.createElement("div");cs.style.cssText="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:6px";
- cs.innerHTML=lob?(now<I.s?ch("ANMÄLAN ÖPPEN",1)+ch(t.u.length+" / "+capDen(t)):ch("ANMÄLAN STÄNGD",1)):t.st==="run"?ch("PÅGÅR",1)+ch(t.gs&&t.ph==="g"?"GRUPPSPEL":"SLUTSPEL"):ch("AVSLUTAD",1);
+ cs.innerHTML=lob?(now<I.c?ch("ANMÄLAN ÖPPEN",1)+ch(t.u.length+" / "+capDen(t)):ch("ANMÄLAN STÄNGD",1)):t.st==="run"?ch("PÅGÅR",1)+ch(t.gs&&t.ph==="g"?"GRUPPSPEL":"SLUTSPEL"):ch("AVSLUTAD",1);
  el.appendChild(cs);
- if(lob)el.appendChild(mkE("p",now<I.s?"ANMÄLAN STÄNGS TORSDAG 00:00":"STARTAR SNART."));
+ if(lob)el.appendChild(mkE("p",now<I.c?"ANMÄLAN STÄNGS FREDAG 14:00":"ANMÄLAN STÄNGD. CUPEN STARTAR FREDAG 15:00."));
  if(t.st==="run"){const q=document.createElement("div");q.className="tdl hide";q.id="swcb";q.innerHTML="<div id=\"swl\" style=\"color:var(--mu)\"></div><div class=\"tbig\" id=\"swt\"></div><div id=\"swn\"></div>";el.appendChild(q);swclkSet()}
- if(lob&&now<I.s&&!t.u.includes(meId))el.appendChild(btnE("ANMÄL MIG",()=>{ls("name",myName());joinTour(id)}));
+ if(lob&&now<I.c&&!t.u.includes(meId))el.appendChild(btnE("ANMÄL MIG",()=>{ls("name",myName());joinTour(id)}));
  else if(t.u.includes(meId)||!lob)el.appendChild(btnE("ÖPPNA",()=>openTour(id)));
  if(lob&&now>=t.swc.s&&t.u.includes(meId)&&!aiSet["st"+id]){aiSet["st"+id]=1;autoStartCup(t,id)}
 }
@@ -1425,7 +1425,7 @@ function ttReg(){
 }
 function ttSt(t,gn,code){
  const T={};t.g[gn].forEach(i=>T[i]={id:i,sm:0,v:0,f:0,gf:0,ga:0});
- Object.values(t.gm||{}).forEach(e=>{if(e.g!==gn||!e.w||!T[e.a]||!T[e.b]||!T[e.w])return;const l=e.w===e.a?e.b:e.a,c=e.sc||{};T[e.w].v++;T[l].f++;[e.a,e.b].forEach(i=>{const o=i===e.a?e.b:e.a;T[i].sm++;T[i].gf+=c[i]||0;T[i].ga+=c[o]||0})});
+ Object.values(t.gm||{}).forEach(e=>{if(e.g!==gn||!e.w||!T[e.a]||!T[e.b])return;if(e.w==="DL"){T[e.a].sm++;T[e.b].sm++;T[e.a].f++;T[e.b].f++;return}if(!T[e.w])return;const l=e.w===e.a?e.b:e.a,c=e.sc||{};T[e.w].v++;T[l].f++;[e.a,e.b].forEach(i=>{const o=i===e.a?e.b:e.a;T[i].sm++;T[i].gf+=c[i]||0;T[i].ga+=c[o]||0})});
  const tb=i=>seeded(code+i)();
  return Object.values(T).sort((a,b)=>b.v-a.v||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||tb(a.id)-tb(b.id));
 }
@@ -1441,7 +1441,7 @@ function ttHof(){
 function ttFollow(){
  const T=SWCT2||SWCT,I=swcInfo(Date.now());
  if(!T||!T.swc){const nm0="STRAFFSPARK CUP"+(I.n>=1?" "+roman(I.n):"");return ttBar(377,nm0)+'<div class="y h it">Följ '+nm0+' live</div><div class="it">Ingen cup just nu</div>'+ttFt("n")}
- const nm="STRAFFSPARK CUP "+roman(T.swc.n),code=swcId(T.swc.n),pl=T.pl||{},nn=id=>id?esc(String((pl[id]||{}).n||"?")):"-";
+ const nm="STRAFFSPARK CUP "+roman(T.swc.n),code=swcId(T.swc.n),pl=T.pl||{},nn=id=>id&&id!=="DL"?esc(String((pl[id]||{}).n||"?")):"-";
  let b=ttBar(377,nm)+'<div class="y h it">Följ '+nm+' live</div>';
  if(T.st==="lobby"){
   b+='<div class="it">Anmälda '+T.u.length+' / '+capDen(T)+'</div>'+(T.swc.s?'<div class="it">Start '+ttWd(T.swc.s)+'</div>':'')+'<div class="c">'+T.u.map(nn).join(", ")+'</div>';
@@ -1702,7 +1702,7 @@ function stageUpd(t,u,now){
 }
 function standings(t,gn){
  const T={};t.g[gn].forEach(i=>T[i]={id:i,sm:0,v:0,f:0,gf:0,ga:0});
- Object.values(t.gm||{}).forEach(e=>{if(e.g!==gn||!e.w||!T[e.a]||!T[e.b]||!T[e.w])return;const l=e.w===e.a?e.b:e.a,c=e.sc||{};T[e.w].v++;T[l].f++;[e.a,e.b].forEach(i=>{const o=i===e.a?e.b:e.a;T[i].sm++;T[i].gf+=c[i]||0;T[i].ga+=c[o]||0})});
+ Object.values(t.gm||{}).forEach(e=>{if(e.g!==gn||!e.w||!T[e.a]||!T[e.b])return;if(e.w==="DL"){T[e.a].sm++;T[e.b].sm++;T[e.a].f++;T[e.b].f++;return}if(!T[e.w])return;const l=e.w===e.a?e.b:e.a,c=e.sc||{};T[e.w].v++;T[l].f++;[e.a,e.b].forEach(i=>{const o=i===e.a?e.b:e.a;T[i].sm++;T[i].gf+=c[i]||0;T[i].ga+=c[o]||0})});
  const tb=i=>seeded(tcode+i)();
  return Object.values(T).sort((a,b)=>b.v-a.v||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||tb(a.id)-tb(b.id));
 }
@@ -1715,8 +1715,8 @@ function advanceGroups(t){
 }
 async function reportGroup(tc,k,win,wo,n,sc0){
  const gk=+String(k).slice(1);
- try{const tr=db.doc("tournaments/"+tc),s=await tr.get();if(!s.exists)return;const t=s.data(),e=(t.gm||{})[gk];if(!e||e.w)return;if(win!==e.a&&win!==e.b)return;
-  let sc={[e.a]:0,[e.b]:0};sc[win]=3;
+ try{const tr=db.doc("tournaments/"+tc),s=await tr.get();if(!s.exists)return;const t=s.data(),e=(t.gm||{})[gk];if(!e||e.w)return;if(win!==e.a&&win!==e.b&&win!=="DL")return;
+  let sc={[e.a]:0,[e.b]:0};if(win!=="DL")sc[win]=3;
   if(sc0)sc=sc0;else if(!wo&&!(isAI(e.a)&&isAI(e.b))){const md=await db.doc("matches/"+tc+"-G"+gk).get();
    if(md.exists){const d=md.data();sc={[e.a]:0,[e.b]:0};(d.kicks||[]).forEach(q=>{if(q.save!==undefined&&q.shot!==q.save){const id=d.p[q.s];if(id in sc)sc[id]++}})}}
   const u={["gm."+gk+".w"]:win,["gm."+gk+".sc"]:sc,["gm."+gk+".ft"]:Date.now()};if(wo)u["gm."+gk+".wo"]=true;
@@ -1727,7 +1727,7 @@ function grpHtml(t,nmo){
  Object.keys(t.g).sort().forEach(gn=>{
   x+="<p>GRUPP "+gn+"</p><div class=\"tb hd\" "+cs+"><span>#</span><span>SPELARE</span><span>SM</span><span>V</span><span>F</span><span>MS</span></div>";
   standings(t,gn).forEach((r,i)=>{x+="<div class=\"tb\" "+cs+"><span>"+(i+1)+"</span><span>"+(i<t.ga?"▶ ":"")+nmo(r.id)+"</span><span>"+r.sm+"</span><span>"+r.v+"</span><span>"+r.f+"</span><span>"+(r.gf-r.ga)+"</span></div>"});
-  Object.keys(gm).filter(k=>gm[k].g===gn).forEach(k=>{const e=gm[k],c=e.sc||{},P=PUBM["G"+k];x+="<div class=\"ml gm\"><div class=\"mg\"><span class=\"nm\">"+nmo(e.a)+"</span>"+dotH(P,e.a)+"<span class=\"nm\">"+nmo(e.b)+"</span>"+dotH(P,e.b)+(e.w?"<span class=\"sc2\">"+(c[e.a]||0)+"–"+(c[e.b]||0)+" 🏆 "+nmo(e.w)+"</span>":"")+"</div>"+tvBtn(t,"G"+k,e)+"</div>"})});
+  Object.keys(gm).filter(k=>gm[k].g===gn).forEach(k=>{const e=gm[k],c=e.sc||{},P=PUBM["G"+k];x+="<div class=\"ml gm\"><div class=\"mg\"><span class=\"nm\">"+nmo(e.a)+"</span>"+dotH(P,e.a)+"<span class=\"nm\">"+nmo(e.b)+"</span>"+dotH(P,e.b)+(e.w?"<span class=\"sc2\">"+(c[e.a]||0)+"–"+(c[e.b]||0)+(e.w==="DL"?" INGEN VINNARE":" 🏆 "+nmo(e.w))+"</span>":"")+"</div>"+tvBtn(t,"G"+k,e)+"</div>"})});
  return x}
 function renderTg(){
  const el=$("tg");el.innerHTML="";
@@ -1772,7 +1772,7 @@ async function removeFromTour(id){
  try{await tref.update({u:FBR(id),["pl."+id]:FBD()})}catch(e){$("err").textContent="KUNDE INTE TA BORT: "+(e.message||e.code)}
 }
 let MKU={},MW={};
-function watchMine(t){
+function watchMine(t){return;
  if(!db||!t||t.st!=="run"||!t.swc)return;
  const keys=[];
  if(t.gs&&t.ph==="g")Object.keys(t.gm||{}).forEach(k=>{const e=t.gm[k];if(e&&!e.w&&(e.a===meId||e.b===meId))keys.push("G"+k)});
@@ -1795,24 +1795,27 @@ async function startTour(){
 async function reportWin(tc,k,win,wo,n,sc0){
  if(String(k)[0]==="G")return reportGroup(tc,k,win,wo,n,sc0);
  try{const tr=db.doc("tournaments/"+tc),s=await tr.get();if(!s.exists)return;const t=s.data();
-  {const e0=(t.m||{})[k]||{};if(e0.w)return;if(e0.a&&e0.b&&win!==e0.a&&win!==e0.b)return}
+  {const e0=(t.m||{})[k]||{};if(e0.w)return;if(e0.a&&e0.b&&win!==e0.a&&win!==e0.b&&win!=="DL")return}
   const P=mpos(t.ks||t.sz,k),R2=P.R2,u={};u["m."+k+".w"]=win;if(wo)u["m."+k+".wo"]=true;
-  if(P.r===R2.length-1){u.st="done";u.win=win}
+  if(P.r===R2.length-1){u.st="done";if(win!=="DL")u.win=win}
   else{const nx=R2[P.r+1].st+Math.floor(P.j/2),slot=P.j%2?"b":"a",o=(t.m||{})[nx]||{},os=slot==="a"?o.b:o.a;
    u["m."+nx+"."+slot]=win;if(os)u["m."+nx+".dl"]=t.kdl||Date.now()+H24}
   await tr.update(u)}catch(e){console.error(e);if((n||0)<6)setTimeout(()=>reportWin(tc,k,win,wo,(n||0)+1),800+Math.random()*2500)}
 }
 async function claimWo(k){
  const t=tdata,m=String(k)[0]==="G"?(t.gm||{})[+String(k).slice(1)]:(t.m||{})[k];if(!m||m.w||!m.dl||Date.now()<m.dl)return;
+ const er=x=>{$("err").textContent=x};
  try{const s=await db.doc("matches/"+tcode+"-"+k).get();
-  if(s.exists){const md=s.data(),K=md.kicks||[],l=K[K.length-1];let pend;
-   if(!md.p[1])pend=1;else if(!l||l.save!==undefined)pend=l?1-l.s:0;else pend=1-l.s;
-   if(md.p[pend]===meId)return $("err").textContent="DU ÄR SJÄLV I TUR ATT SPELA, SÅ DU KAN INTE KRÄVA WALKOVER."}
+  if(!s.exists)return er("INGEN HAR AGERAT I MATCHEN. SERVERN AVGÖR DEN EFTER FRISTEN.");
+  const md=s.data(),K=md.kicks||[],l=K[K.length-1];
+  if(!K.length||(md.p[0]!==meId&&md.p[1]!==meId))return er("DU HAR INTE AGERAT I MATCHEN, SÅ DU KAN INTE KRÄVA WALKOVER.");
+  let pend;if(!md.p[1])pend=1;else if(!l||l.save!==undefined)pend=l?1-l.s:0;else pend=1-l.s;
+  if(md.p[pend]===meId)return er("DU ÄR SJÄLV I TUR ATT SPELA, SÅ DU KAN INTE KRÄVA WALKOVER.");
   await reportWin(tcode,k,meId,true)}catch(e){console.error(e)}
 }
 async function playTour(k){
  const t=tdata,e=String(k)[0]==="G"?(t.gm||{})[+String(k).slice(1)]:(t.m||{})[k],err=m=>$("err").textContent=m;
- if(!e||(e.a!==meId&&e.b!==meId))return;
+ if(!e||(e.a!==meId&&e.b!==meId)||e.a==="DL"||e.b==="DL")return;
  const mid=tcode+"-"+k,r2=db.doc("matches/"+mid),me=t.pl[meId];
  try{const s=await r2.get();
   const op=e.a===meId?e.b:e.a,ao=isAI(op),pa=ao?t.pl[op]:null,po=t.pl[op]||{};
@@ -1833,15 +1836,15 @@ async function resolveOverdue(){
  const L=[];
  if(t.gs&&t.ph==="g")Object.keys(t.gm||{}).forEach(k=>{const e=t.gm[k];if(e&&!e.w&&e.dl&&Date.now()>e.dl)L.push(["G"+k,e])});
  else Object.keys(t.m||{}).forEach(k=>{const e=t.m[k];if(e&&e.a&&e.b&&!e.w&&e.dl&&Date.now()>e.dl)L.push([k,e])});
- if(!L.length||!window.confirm("AVGÖR "+L.length+" FÖRFALLNA MATCHER MED WALKOVER? MATCHER SOM INTE HAR SPELATS AVGÖRS MED LOTTNING, FÖRUTOM MOT AI DÄR AI VINNER."))return;
+ if(!L.length||!window.confirm("AVGÖR "+L.length+" FÖRFALLNA MATCHER MED WALKOVER? MATCHER DÄR INGEN HAR AGERAT AVGÖRS SÅ ATT BÅDA FÖRLORAR, FÖRUTOM MOT AI DÄR AI VINNER."))return;
  for(const [k,e] of L){
   let win=null;
   try{const s=await db.doc("matches/"+tcode+"-"+k).get();
-   if(s.exists){const md=s.data(),K=md.kicks||[],l=K[K.length-1];
+   if(s.exists&&(s.data().kicks||[]).length){const md=s.data(),K=md.kicks||[],l=K[K.length-1];
     if(!md.p[1]){if(md.p[0]===e.a||md.p[0]===e.b)win=md.p[0]}
     else{const pend=(!l||l.save!==undefined)?(l?1-l.s:0):1-l.s;
      const pid=md.p[pend];if(pid===e.a)win=e.b;else if(pid===e.b)win=e.a}}}catch(x){}
-  if(!win){const A=isAI(e.a),B=isAI(e.b);win=A&&!B?e.a:B&&!A?e.b:(seeded(tcode+k)()<.5?e.a:e.b)}
+  if(!win){const A=isAI(e.a),B=isAI(e.b);win=A&&!B?e.a:B&&!A?e.b:"DL"}
   await reportWin(tcode,k,win,true);
  }
 }
@@ -2000,11 +2003,11 @@ async function claimWo4(tc,key){
   await reportWin(tc,key,meId,true);return true}
  catch(e){console.error(e);window.alert("KUNDE INTE KRÄVA WALKOVER: "+(e.message||e.code));return false}
 }
-function kclkSet(){
+function kclkSet(){return;
  document.querySelectorAll(".kclk").forEach(el=>{const ku=+el.dataset.ku;if(!ku)return;const c=ck4(ku);el.textContent=(el.dataset.pre||"")+c.txt;el.style.color=c.red?"#f03e3e":""});
  document.querySelectorAll(".wo4").forEach(b=>{const ku=+b.dataset.ku;b.classList.toggle("hide",!(ku&&ck4(ku).left<=0))});
 }
-function mclkSet(){wo4Set();const el=$("mclk");if(!el)return;
+function mclkSet(){return;wo4Set();const el=$("mclk");if(!el)return;
  const ok=M&&M.p&&M.ku&&M.tn&&cupCode(M.tn.c)&&!isAI(M.p[0])&&!isAI(M.p[1])&&(M.kicks||[]).length&&winnerOf(M.kicks)<0&&idx>=0&&!playing;
  el.classList.toggle("hide",!ok);if(!ok){el.dataset.ku="";return}
  el.dataset.ku=M.ku;el.dataset.pre=(state().who===idx?"DIN TID ATT AGERA: ":"MOTSTÅNDARENS TID: ")}
@@ -2028,7 +2031,7 @@ const flS=(t,id,w,h)=>{const q=id&&(t.pl||{})[id];return q&&FL[q.t]?"<svg viewBo
 const shortRn=c=>c===1?"FINAL":c===2?"SEMI":c===4?"KVART":c===8?"ÅTTONDEL":c*2+" SPELARE";
 function kGoals(P,id){if(!P||!P.p||!P.r)return"";const i=P.p.indexOf(id);if(i<0)return"";let g=0;for(let q=i;q<P.r.length;q+=2)if(P.r[q]==="G")g++;return String(g)}
 function kRow(t,e,P,side,big){
- const id=side?e.b:e.a;if(!id)return"<div class=\"kr\"><span class=\"kn\" style=\"color:var(--mu)\">—</span></div>";
+ const id=side?e.b:e.a;if(!id||id==="DL")return"<div class=\"kr\"><span class=\"kn\" style=\"color:var(--mu)\">—</span></div>";
  const st=!e.w?"":(e.w===id?" w":" l"),sc=(e.w||(P&&P.r&&P.r.length))?kGoals(P,id):"";
  return"<div class=\"kr"+st+"\">"+flS(t,id,big?18:12,big?12:8)+"<span class=\"kn\">"+esc(String(((t.pl||{})[id]||{}).n||"?"))+(big&&id===meId?"<i class=\"you\">DU</i>":"")+"</span><span>"+sc+"</span></div>"}
 function kCard(t,k){const e=(t.m||{})[k]||{},P=PUBM[k]||null;
@@ -2050,7 +2053,7 @@ function renderTour(){
  tourAI(tdata);watchMine(tdata);
  if(tdata.swc&&tdata.st==="lobby"&&Date.now()>=tdata.swc.s&&tdata.u.includes(meId)&&!aiSet["st"+tcode]){aiSet["st"+tcode]=1;autoStartCup(tdata,tcode)}
  if(tdata.gs&&tdata.ph==="g"&&Object.keys(tdata.gm||{}).length&&Object.values(tdata.gm).every(e=>e.w)&&!aiSet["adv"+tcode]){aiSet["adv"+tcode]=1;advanceGroups(tdata)}
- const t=tdata,pl=t.pl||{},sz=t.sz,m=t.m||{},nmo=id=>id?esc((pl[id]||{}).n||"?"):"—",fl=id=>(id&&pl[id]&&FL[pl[id].t])?flagSvg(pl[id].t):"";
+ const t=tdata,pl=t.pl||{},sz=t.sz,m=t.m||{},nmo=id=>id&&id!=="DL"?esc((pl[id]||{}).n||"?"):"—",fl=id=>(id&&pl[id]&&FL[pl[id].t])?flagSvg(pl[id].t):"";
   const ch=(v,on)=>"<i class=\"tch"+(on?" on":"")+"\" style=\"font-style:normal\">"+v+"</i>";
  let rows="<span>SPELARE</span><span>"+ch(t.mx&&t.st==="lobby"?tsz2(t):sz)+"</span><span>FORMAT</span><span>"+ch(t.gs?"GRUPPSPEL + SLUTSPEL":"SLUTSPEL")+"</span>";
  if(t.gs)rows+="<span>GRUPPER</span><span>"+ch(t.mx&&t.st==="lobby"?(tsz2(t)/4)+" GRUPPER":sz/t.gz+" GRUPPER")+ch(t.ga+" VIDARE")+"</span>";
@@ -2085,6 +2088,7 @@ function renderTour(){
   if(k===undefined)note("DU ÄR UTE UR TURNERINGEN. DU KAN FORTFARANDE FÖLJA SLUTSPELET HÄR.");
   else{const e=m[k];
    if(!e.a||!e.b)note("DU ÄR VIDARE. VÄNTAR PÅ ATT DIN MOTSTÅNDARE AVGÖRS.");
+   else if(e.a==="DL"||e.b==="DL")note("DU ÄR VIDARE. MOTSTÅNDAREN HAR FALLIT BORT. SERVERN REGISTRERAR DET INOM CA 5 MINUTER.");
    else{if(!e.dl&&!dlSet[k]){dlSet[k]=1;tref.update({["m."+k+".dl"]:t.kdl||Date.now()+H24}).catch(()=>{})}
     const left=e.dl?e.dl-Date.now():H24;
     note("DIN MATCH: "+nameOf(e.a)+" MOT "+nameOf(e.b));
