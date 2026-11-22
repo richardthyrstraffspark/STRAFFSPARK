@@ -196,8 +196,15 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <div class="g2" id="act"></div>
  <div class="box hide" id="tpanel"><p>NAMN</p><input id="tnm" maxlength="20" placeholder="NAMN (VALFRITT)" style="width:14em"><p>SPELARE</p><div id="tz"></div><div id="tg"></div><button id="tmk">SKAPA TURNERING</button><button class="sm" id="tpx">AVBRYT</button></div>
  <div id="err"></div>
- <div class="box"><p>MINA MATCHER</p><div id="ml">INGA ÄNNU</div><button class="sm hide" id="ntb">SLÅ PÅ NOTISER</button><p class="hide" id="nth" style="font-size:8px"></p><p class="hide" id="pst" style="font-size:8px"></p></div>
+ <div class="box"><p>MINA MATCHER</p><div id="ml">INGA ÄNNU</div></div>
  <div class="box"><p>MINA TURNERINGAR</p><div id="tl">INGA ÄNNU</div></div>
+ <div class="box" id="npbox"><p>NOTISINSTÄLLNINGAR</p>
+  <p class="hide" id="nth" style="font-size:8px"></p><button class="hide" id="ntb">SLÅ PÅ NOTISER</button>
+  <p style="font-size:8px">VÄLJ VAD DU VILL FÅ NOTISER OM. VALEN GÄLLER ALLA DINA ENHETER, MEN NOTISER MÅSTE SLÅS PÅ PÅ VARJE ENHET.</p>
+  <div id="npl"></div>
+  <button id="npt">SKICKA TESTNOTIS</button>
+  <p id="npr" style="font-size:8px;min-height:1.7em"></p>
+  <p class="hide" id="pst" style="font-size:8px"></p></div>
  <div class="box" id="teambox"><p>VÄLJ LAG</p><div id="sw" class="tg"></div></div>
  <div class="box" id="acc"><p id="acct"></p><div id="accb"></div>
  <div id="accf" class="hide">
@@ -216,7 +223,7 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <div class="box hide" id="lgl"><p>MINA LIGOR</p><div id="lgm">INGA ÄNNU</div></div>
  <div class="box" id="gst"><p>I SPELET JUST NU</p><div id="gstn">LADDAR...</div><div id="plst" class="hide"></div></div>
  <div class="box" id="nmbox"><p>DITT NAMN</p><input id="nm" maxlength="10" placeholder="NAMN"><div id="mtm" class="hide"></div></div>
- <div style="font-size:7px;color:var(--mu)">VERSION 2026-11-20 · REGLER1</div>
+ <div style="font-size:7px;color:var(--mu)">VERSION 2026-11-22 · NOTISER1</div>
  <div class="box hide" id="lout"><div class="ml2"><div class="ml2l"><div class="ml2n wr" id="loutt"></div></div><button id="lob" class="dn">LOGGA UT</button></div></div>
 </div>
 <div id="tour" class="hide">
@@ -930,6 +937,40 @@ async function enablePush(quiet){
  updateTurns(LASTDOCS);
 }
 $("ntb").onclick=()=>enablePush();
+const NPK=[["turn","DIN TUR ATT AGERA","MOTSTÅNDAREN HAR SLAGIT ELLER RÄDDAT"],["h6","FRISTEN GÅR UT OM 6 TIMMAR","OM DU INTE AGERAR FÖRLORAR DU PÅ WALKOVER"],["h4","FRISTEN GÅR UT OM 4 TIMMAR","OM DU INTE AGERAR FÖRLORAR DU PÅ WALKOVER"],["h2","FRISTEN GÅR UT OM 2 TIMMAR","OM DU INTE AGERAR FÖRLORAR DU PÅ WALKOVER"]];
+let NP={};
+const TEST_URL="https://europe-north1-straffspark-93d2e.cloudfunctions.net/testPush";
+function renderNp(){
+ const el=$("npl");if(!el)return;el.innerHTML="";
+ NPK.forEach(([k,t,sub])=>{const on=NP[k]!==false,r=mkE("div",null,"ml2"),l=mkE("div",null,"ml2l"),sd=mkE("div",sub,"ml2s");sd.style.whiteSpace="normal";
+  l.appendChild(mkE("div",t,"ml2n wr"));l.appendChild(sd);r.appendChild(l);
+  r.appendChild(btnE(on?"PÅ":"AV",()=>setNp(k,!on),on?"":"dn"));el.appendChild(r)});
+}
+async function setNp(k,v){
+ NP=Object.assign({},NP,{[k]:v});renderNp();
+ if(!db||!meId)return;
+ const r=db.doc("push/"+meId);
+ try{await r.update({["np."+k]:v})}
+ catch(e){
+  if(e&&e.code==="not-found"){try{await r.set({np:NP,t:[]})}catch(x){$("err").textContent="KUNDE INTE SPARA NOTISVALET: "+(x.message||x.code)}}
+  else $("err").textContent="KUNDE INTE SPARA NOTISVALET: "+((e&&(e.message||e.code))||"")
+ }
+}
+async function loadNp(){
+ try{const sn=await db.doc("push/"+meId).get();NP=sn.exists?((sn.data()||{}).np||{}):{}}catch(e){NP={}}
+ renderNp();
+}
+async function testPush(){
+ const out=$("npr");out.textContent="SKICKAR...";
+ try{const u=fbAuth.currentUser,tok=await u.getIdToken();
+  const r=await fetch(TEST_URL,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:"{}"});
+  const j=await r.json();
+  out.textContent=j.sent?("TESTNOTIS SKICKAD TILL "+j.sent+(j.sent===1?" ENHET.":" ENHETER.")+" KOMMER DEN INTE FRAM: KONTROLLERA ATT NOTISER ÄR TILLÅTNA I WEBBLÄSAREN."):
+   j.why==="inga-enheter"?"INGEN ENHET ÄR REGISTRERAD. TRYCK SLÅ PÅ NOTISER FÖRST.":
+   j.why==="for-snabbt"?"VÄNTA LITE OCH FÖRSÖK IGEN.":"INGEN NOTIS SKICKADES ("+(j.why||r.status)+").";
+ }catch(e){out.textContent="KUNDE INTE SKICKA: "+String((e&&e.message)||e).slice(0,40)}
+}
+$("npt").onclick=testPush;
 let idTok="";
 function refTok(){try{const u=fbAuth.currentUser;if(u)u.getIdToken().then(x=>{idTok=x}).catch(()=>{})}catch(e){}}
 function hbSeen(on){try{if(!db||!meId||ls("pushuid")!==meId)return;if(on)refTok();db.doc("push/"+meId).update({seen:on?FBT():FBD()}).catch(()=>{})}catch(e){}}
@@ -2118,6 +2159,7 @@ window.addEventListener("error",e=>{$("err").textContent="FEL: "+e.message});
  if(db&&!$("nm").value){try{const me=await usr.me();$("nm").value=(me.name||"").toUpperCase().slice(0,10)}catch(e){}}
  if(!db||!meId){db=null;$("err").textContent=NOLOGIN;return}
  if(typeof Notification!=="undefined"&&Notification.permission==="granted")enablePush(true);
+ loadNp();
  let h="";try{h=(location.hash||"").replace("#","")}catch(e){}
  const mm=h.match(/^([mtl])=([A-Za-z0-9]{5})$/i);
  db.collection("matches").where("p","array-contains",meId).limit(300).onSnapshot(sn=>renderMine(sn.docs),e=>{});
