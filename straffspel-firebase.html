@@ -188,6 +188,7 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <div class="box hide" id="nt" style="border-color:var(--ac)"></div>
  <div class="box hide" id="swc"></div>
  <div class="tvf" id="ttv"><div class="tvscr"><div id="ttx" class="nofix"></div></div><div id="ttin"><label for="ttn">SIDA</label><input id="ttn" maxlength="3" inputmode="numeric" placeholder="100" autocomplete="off"></div><div id="ttadm" class="hide"></div></div>
+ <div class="box"><p>MINA MATCHER</p><div id="ml">INGA ÄNNU</div></div>
  <div class="box hide" id="chadm"></div>
  <div class="box hide" id="apadm"></div>
  <div class="box hide" id="iab"><p>⚠ DU HAR ÖPPNAT SIDAN I EN APP-WEBBLÄSARE (T.EX. INSTAGRAM). DEN KOMMER INTE IHÅG DIG, SÅ DU KAN BLI TVÅ SPELARE. ÖPPNA LÄNKEN I CHROME ELLER SAFARI I STÄLLET.</p><button id="iabc">KOPIERA LÄNK</button><button id="iabg" class="hide">ÖPPNA I CHROME</button></div>
@@ -196,7 +197,6 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <div class="g2" id="act"></div>
  <div class="box hide" id="tpanel"><p>NAMN</p><input id="tnm" maxlength="20" placeholder="NAMN (VALFRITT)" style="width:14em"><p>SPELARE</p><div id="tz"></div><div id="tg"></div><button id="tmk">SKAPA TURNERING</button><button class="sm" id="tpx">AVBRYT</button></div>
  <div id="err"></div>
- <div class="box"><p>MINA MATCHER</p><div id="ml">INGA ÄNNU</div></div>
  <div class="box"><p>MINA TURNERINGAR</p><div id="tl">INGA ÄNNU</div></div>
  <div class="box" id="npbox"><p>NOTISINSTÄLLNINGAR</p>
   <p class="hide" id="nth" style="font-size:8px"></p><button class="hide" id="ntb">SLÅ PÅ NOTISER</button>
@@ -223,15 +223,15 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <div class="box hide" id="lgl"><p>MINA LIGOR</p><div id="lgm">INGA ÄNNU</div></div>
  <div class="box" id="gst"><p>I SPELET JUST NU</p><div id="gstn">LADDAR...</div><div id="plst" class="hide"></div></div>
  <div class="box" id="nmbox"><p>DITT NAMN</p><input id="nm" maxlength="10" placeholder="NAMN"><div id="mtm" class="hide"></div></div>
- <div style="font-size:7px;color:var(--mu)">VERSION 2026-11-22 · NOTISER1</div>
+ <div style="font-size:7px;color:var(--mu)">VERSION 2026-11-27 · LAYOUT1</div>
  <div class="box hide" id="lout"><div class="ml2"><div class="ml2l"><div class="ml2n wr" id="loutt"></div></div><button id="lob" class="dn">LOGGA UT</button></div></div>
 </div>
 <div id="tour" class="hide">
  <div class="box"><div id="tinfo"></div><div style="margin-top:4px"><button id="tbk2">TILLBAKA</button></div></div>
+ <div class="box" id="tact"></div>
  <div class="off hide" id="tvs"><div class="tvf"><div class="tvt"><span></span><span>STRAFFSPARK TV</span><span id="tvlv"></span></div><div class="tvscr"><div id="tvwr"></div><div id="tvoff">INGEN SÄNDNING</div></div><div id="tvsc"></div></div><div id="tvch"></div></div>
  <div class="box hide" id="tvl"></div>
  <div class="box" id="tbody"></div>
- <div class="box" id="tact"></div>
  <div class="box hide" id="tadm"></div>
  <button class="sm" id="tbk">TILLBAKA</button>
 </div>
@@ -278,7 +278,7 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <button id="ok" class="hide"></button>
  <button id="shr" class="hide">SKICKA INBJUDAN</button>
  <div id="chat" class="hide"><div id="chlog"></div><button id="chb">SNABBSVAR</button><div id="chg" class="hide"></div><button class="sm" id="cho">STÄNG AV CHATTEN</button></div>
- <button class="sm" id="lv">LÄMNA MATCH</button>
+ <button class="sm" id="lv">TILLBAKA</button>
 </div>
 </main>
 <script type="module">
@@ -1019,7 +1019,7 @@ async function delTour(id){
 }
 
 [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14].forEach(i=>{const b=$("g"+i);if(b)b.onclick=()=>demo(i)});
-$("lv").onclick=leave;
+$("lv").onclick=()=>{const tn=M&&M.tn,lg=M&&M.lg;leave();if(tn&&db)openTour(tn.c);else if(lg&&db)openLeague(lg.c)};
 
 const UA=(typeof navigator!=="undefined"&&navigator.userAgent)||"";
 const inApp=/Instagram|FBAN|FBAV|FB_IAB|Messenger|TikTok|Snapchat|Line\/|LinkedInApp|MicroMessenger|Twitter/i.test(UA);
