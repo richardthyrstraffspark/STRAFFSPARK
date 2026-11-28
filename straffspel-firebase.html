@@ -223,7 +223,7 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <div class="box hide" id="lgl"><p>MINA LIGOR</p><div id="lgm">INGA ÄNNU</div></div>
  <div class="box" id="gst"><p>I SPELET JUST NU</p><div id="gstn">LADDAR...</div><div id="plst" class="hide"></div></div>
  <div class="box" id="nmbox"><p>DITT NAMN</p><input id="nm" maxlength="10" placeholder="NAMN"><div id="mtm" class="hide"></div></div>
- <div style="font-size:7px;color:var(--mu)">VERSION 2026-11-27 · LAYOUT1</div>
+ <div style="font-size:7px;color:var(--mu)">VERSION 2026-11-28 · TV1</div>
  <div class="box hide" id="lout"><div class="ml2"><div class="ml2l"><div class="ml2n wr" id="loutt"></div></div><button id="lob" class="dn">LOGGA UT</button></div></div>
 </div>
 <div id="tour" class="hide">
@@ -1869,7 +1869,7 @@ async function playTour(k){
   ref=r2;code=mid;hideTour();enter()}catch(x){err("KUNDE INTE ÖPPNA MATCHEN: "+(x.message||x.code))}
 }
 function dotH(P,id){let d="";if(P&&P.p){const i=P.p.indexOf(id);if(i>=0){const L=Math.max(5,Math.ceil(P.r.length/2));for(let q=0;q<L;q++){const c=P.r[q*2+i];d+="<span class=\"dot "+(c==="G"?"g":c==="M"?"m":"")+"\"></span>"}}}return"<span class=\"dd\">"+d+"</span>"}
-let tvK=null,tvLoop=0,tvUn=null,tvRep=false,tvMan=false,tvSig="",PUBT={},PUBF=0;const LIVE_MS=5*60*1000;
+let tvBusy=false,tvDone=false,tvWT=0;let tvK=null,tvLoop=0,tvUn=null,tvRep=false,tvMan=false,tvSig="",PUBT={},PUBF=0;const LIVE_MS=5*60*1000;
 const enOf=(t,k)=>String(k)[0]==="G"?(t.gm||{})[+String(k).slice(1)]:(t.m||{})[k];
 const tvTeam=(t,id)=>((t.pl||{})[id]||{}).t||"SWE",tvName=(t,id)=>String(((t.pl||{})[id]||{}).n||"?");
 async function resolveOverdue(){
@@ -1952,7 +1952,7 @@ function renderTvList(t){
   r.appendChild(btnE(tvK===k?"STÄNG":"TITTA",()=>{if(tvK===k){tvStop();renderTour()}else{tvStart(k);renderTour()}}));el.appendChild(r)});
 }
 function tvStop(){
- if(!tvK)return;tvLoop++;tvK=null;if(tvUn){tvUn();tvUn=null}M=null;playing=false;
+ if(!tvK)return;tvLoop++;tvK=null;tvBusy=false;tvDone=false;tvWT=0;if(tvUn){tvUn();tvUn=null}M=null;playing=false;
  const w=cv.parentNode;if(w.parentNode&&w.parentNode.id==="tvwr")$("game").insertBefore(w,$("st"));
  tvRep=false;tvUi(false);$("bn").textContent="";
 }
@@ -1979,7 +1979,10 @@ function tvLiveList(t){return Object.keys(PUBM).filter(k=>{const e=enOf(t,k),P=P
 function tvSync(){
  const t=tdata;if(!t||$("tour").classList.contains("hide")||t.st==="lobby")return;
  let L=tvLiveList(t);
- if(tvK&&!tvMan&&!L.includes(tvK))tvStop();
+ if(tvK&&!tvMan&&!L.includes(tvK)){
+  const e0=enOf(t,tvK),fin=!!(e0&&e0.w);if(fin&&!tvWT)tvWT=Date.now();
+  if(!tvBusy&&(tvDone||!fin||Date.now()-tvWT>20000))tvStop();
+ }
  if(!tvK&&L.length){tvMan=false;tvStart(L[0],false)}
  const show=L.length>1||(L.length===1&&tvK!==L[0]);
  const sig=show?L.map((k,i)=>k+(k===tvK?"*":"")+tvName(t,enOf(t,k).a)+tvName(t,enOf(t,k).b)).join("|"):"";
@@ -1989,7 +1992,7 @@ function tvSync(){
 }
 function tvStart(k,rep){
  tvStop();const t=tdata;if(!t)return;k=String(k);const e0=enOf(t,k);if(!e0)return;
- tvK=k;tvRep=!!rep;idx=-1;playing=true;
+ tvK=k;tvBusy=false;tvDone=false;tvWT=0;tvRep=!!rep;idx=-1;playing=true;
  const my=++tvLoop;let D=null,n=0,pl=false,t0=0,last="",got=false;
  const mk=p=>({p,kicks:[],c:[tvTeam(t,p[0]),tvTeam(t,p[1])],n:[tvName(t,p[0]),tvName(t,p[1])],tod:t.tod||"night"});
  M=mk([e0.a,e0.b]);
@@ -2007,9 +2010,11 @@ function tvStart(k,rep){
   if(tvLoop!==my||tvK!==k)return;
   const K=D?D.K:[];
   if(!pl&&n<K.length){pl=true;t0=now}
-  if(pl){const s=(now-t0)/1000,i=n,kk=K[i],goal=kk.shot!==kk.save,num=kk.num||fb(i);
-   if(s>=3.8){pl=false;n++}
+  if(pl){const s=(now-t0)/1000,i=n,kk=K[i],goal=kk.shot!==kk.save,num=kk.num||fb(i),fin=winnerOf(K.slice(0,i+1));
+   if(s>=(fin>=0?9.8:3.8)){pl=false;n++;if(fin>=0)tvDone=true}
+   else if(fin>=0&&s>=3.8){victory(s-3.8,fin);const b=$("bn");b.style.top="12%";b.innerHTML=s>4?"VINST!<br><span style=\"font-size:10px\">"+nm(fin)+"</span>":""}
    else render(s,{s:kk.s,shot:kk.shot,save:kk.save,num},goal,(i+num)%8,-1)}
+  tvBusy=pl||n<K.length;
   if(!pl){const lk=n>0?K[n-1]:null,nx=lk?1-lk.s:(K[0]?K[0].s:0);
    scene({tk:now,grid:false,keeper:{idx:1-nx,c:gk(1-nx),pose:"idle",x:80,y:60,d:0},shooter:{idx:nx,c:kit(nx),pose:"idle",num:fb(n)},ball:{x:80,y:82}});$("bn").textContent=""}
   const R2=K.slice(0,Math.min(n,K.length)),e2=enOf(tdata,k)||{},nms=D?D.p:[e0.a,e0.b];
