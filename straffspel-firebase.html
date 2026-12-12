@@ -223,7 +223,7 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <div class="box hide" id="lgl"><p>MINA LIGOR</p><div id="lgm">INGA ÄNNU</div></div>
  <div class="box" id="gst"><p>I SPELET JUST NU</p><div id="gstn">LADDAR...</div><div id="plst" class="hide"></div></div>
  <div class="box" id="nmbox"><p>DITT NAMN</p><input id="nm" maxlength="10" placeholder="NAMN"><div id="mtm" class="hide"></div></div>
- <div style="font-size:7px;color:var(--mu)">VERSION 2026-11-28 · TV1</div>
+ <div style="font-size:7px;color:var(--mu)">VERSION 2026-12-12 · BUGG1</div>
  <div class="box hide" id="lout"><div class="ml2"><div class="ml2l"><div class="ml2n wr" id="loutt"></div></div><button id="lob" class="dn">LOGGA UT</button></div></div>
 </div>
 <div id="tour" class="hide">
@@ -763,17 +763,20 @@ function frameOf(s,k,goal,cel){
  if(!goal&&s>1)fx.dim=.28*cl((s-1)/.6);
  return{tk:s*1000,grid:false,fx,dust,sx,sy,keeper:{idx:ke,c:gk(ke),pose:kp,x:kx,y:ky,d:(mid&&hi)?kd:d},shooter:{idx:sh,c:kit(sh),pose:sp,num:k.num,rot,lift,sxs,front:frontv,dir:dirv},ball:{x:bx,y:by},bf:bfront,plate:tvK?null:{team:(M.c||[])[k.s],num:k.num}};
 }
+let playTok=0;
 function play(li){
  playing=true;sel=-1;$("ok").classList.add("hide");
- const fin=winnerOf(M.kicks.slice(0,li+1));
- const k0=M.kicks[li],k={...k0,num:k0.num||fb(li)},goal=k.shot!==k.save,cel=(li+k.num)%8,t0=performance.now();
+ const my=++playTok,c0=code,fin=winnerOf(M.kicks.slice(0,li+1));
+ const k0=M.kicks[li],k={...k0,num:k0.num||fb(li)},goal=k.shot!==k.save,cel=(li+k.num)%8;
+ let last=performance.now(),s=0;
  $("st").classList.add("hide");
  (function loop(now){
-  const s=(now-t0)/1000;
-  if(s>=(fin>=0?9.8:3.8)){ack=li;ls("ack_"+code,String(li));playing=false;$("bn").textContent="";check();return}
+  if(my!==playTok)return;
+  s+=Math.min(now-last,100)/1000;last=now;
+  if(s>=(fin>=0?9.8:3.8)){ack=li;ls("ack_"+c0,String(li));playing=false;$("bn").textContent="";check();return}
   render(s,k,goal,cel,fin);
   requestAnimationFrame(loop);
- })(t0);
+ })(last);
 }
 const DL=["KLINSMANN (KNÄGLIDNING)","SPURT MOT PUBLIKEN","VOLT","HOPPA PÅ STÄLLET","SHEARER (ARMEN UPP)","VINSTFIRANDE MED HELA LAGET","FÖRLUST","HIGUITA (SKORPIONEN)","RÄDDNING: PÅ KNÄ","PODIUM (TURNERINGSSEGER)","(RESERVERAD)","BROLIN A (SPRINGER UT)","KENNET","STUDS","BROLIN B (STANNAR)"];
 function demo(c){
@@ -817,10 +820,10 @@ function listen(){
 }
 function enter(){
  $("lobby").classList.add("hide");$("game").classList.remove("hide");$("prof").classList.add("hide");$("lgv").classList.add("hide");onProf=false;
- ack=parseInt(ls("ack_"+code)||"-1",10);ls("last",code);listen();updateTurns(LASTDOCS);
+ playTok++;playing=false;ack=parseInt(ls("ack_"+code)||"-1",10);ls("last",code);listen();updateTurns(LASTDOCS);
 }
 function leave(){
- demoOn++;
+ demoOn++;playTok++;playing=false;$("bn").textContent="";
  if(unsub)unsub();unsub=null;M=null;ls("last",null);code="";
  $("game").classList.add("hide");$("lobby").classList.remove("hide");$("err").textContent="";updateTurns(LASTDOCS);
 }
@@ -918,6 +921,11 @@ function updateTurns(docs){
   else{hh.textContent="";hh.classList.add("hide")}}
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateTurns(LASTDOCS)});
+function resumeRefresh(){
+ if(document.hidden||!db)return;const n=Date.now();if(n-lastResume<5000)return;lastResume=n;
+ try{renderSwc()}catch(e){}try{refreshGlobal()}catch(e){}try{ttRender()}catch(e){}
+}
+document.addEventListener("visibilitychange",resumeRefresh);window.addEventListener("pageshow",resumeRefresh);window.addEventListener("online",resumeRefresh);window.addEventListener("focus",resumeRefresh);
 const VAPID_KEY="BFwD4ALzmYNEZyM7Dr1Z9mmLpcjMtYQqHBuZ3F2KtU0oegTeGx5ImZhcbyzlQYkH4cnifLpPClc5C9i7tJJ4Vvk";
 const isIOSdev=()=>{const u=navigator.userAgent||"";return/iPhone|iPad|iPod/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)};
 const isStandalone=()=>navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
@@ -1416,10 +1424,12 @@ async function autoStartCup(t,code){
 }
 async function renderSwc(){
  const el=$("swc");if(!db||!el)return;
- const now=Date.now(),I=swcInfo(now);let t=null,id=swcId(I.n);
+ const seq=++swcSeq,now=Date.now(),I=swcInfo(now);let t=null,id=swcId(I.n);
  if(I.n>=1){try{const sn=await db.doc("tournaments/"+id).get();if(sn.exists)t=sn.data()}catch(e){}}
+ if(seq!==swcSeq)return;
  SWCT=t;
  let P=null;if(I.n>=2){try{const sp=await db.doc("tournaments/"+swcId(I.n-1)).get();if(sp.exists)P=sp.data()}catch(e){}}
+ if(seq!==swcSeq)return;
  SWCT2=(P&&P.st==="run")?P:null;ttCL=true;try{ttRender()}catch(e){}
  el.innerHTML="";el.classList.remove("hide");
  const ch=(v,on)=>"<i class=\"tch"+(on?" on":"")+"\" style=\"font-style:normal\">"+v+"</i>";
@@ -2059,7 +2069,7 @@ function mclkSet(){return;wo4Set();const el=$("mclk");if(!el)return;
  el.dataset.ku=M.ku;el.dataset.pre=(state().who===idx?"DIN TID ATT AGERA: ":"MOTSTÅNDARENS TID: ")}
 function wo4Set(){const b=$("wo4m");if(!b)return;const ok=M&&M.p&&M.ku&&M.tn&&cupCode(M.tn.c)&&!isAI(M.p[0])&&!isAI(M.p[1])&&(M.kicks||[]).length&&winnerOf(M.kicks)<0&&idx>=0&&!playing&&state().who!==idx&&ck4(M.ku).left<=0;b.classList.toggle("hide",!ok)}
 const tclkF=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3),z=n=>String(n).padStart(2,"0");return z(h)+":"+z(m)+":"+z(s)};
-let SWCT=null,SWCT2=null;
+let SWCT=null,SWCT2=null,swcSeq=0,lastResume=0;
 function tclkInfo(t){
  if(!t||t.st!=="run")return null;
  const g=t.gs&&t.ph==="g",L=Object.values(g?(t.gm||{}):(t.m||{})).filter(e=>e&&e.a&&e.b),open=L.filter(e=>!e.w);
