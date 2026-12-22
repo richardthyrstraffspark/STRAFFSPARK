@@ -224,7 +224,7 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <div class="box hide" id="lgl"><p>MINA LIGOR</p><div id="lgm">INGA ÄNNU</div></div>
  <div class="box" id="gst"><p>I SPELET JUST NU</p><div id="gstn">LADDAR...</div><div id="plst" class="hide"></div></div>
  <div class="box" id="nmbox"><p>DITT NAMN</p><input id="nm" maxlength="10" placeholder="NAMN"><div id="mtm" class="hide"></div></div>
- <div style="font-size:7px;color:var(--mu)">VERSION 2026-12-20 · RENSA1</div>
+ <div style="font-size:7px;color:var(--mu)">VERSION 2026-12-21 · JUL2</div>
  <div class="box hide" id="lout"><div class="ml2"><div class="ml2l"><div class="ml2n wr" id="loutt"></div></div><button id="lob" class="dn">LOGGA UT</button></div></div>
 </div>
 <div id="tour" class="hide">
@@ -1478,9 +1478,12 @@ async function autoStartCup(t,code){
  upd.u=all;if(t.mx){upd.sz=cs.sz;upd.gz=cs.gz;upd.ga=cs.ga;upd.ks=cs.ks}Object.assign(upd,stageUpd(t3,u,t.swc.s));
  try{await tr.update(upd)}catch(e){aiSet["st"+code]=0}
 }
+let julSeq=0;
 async function renderJul(){
- const el=$("jul");if(!db||!el)return;
- let t=null;try{const sn=await db.doc("tournaments/JUL26").get();if(sn.exists)t=sn.data()}catch(e){}
+ const el=$("jul");if(!db||!el)return;const seq=++julSeq;
+ let t=null,ok=false;try{const sn=await db.doc("tournaments/JUL26").get();ok=true;if(sn.exists)t=sn.data()}catch(e){}
+ if(seq!==julSeq)return;
+ if(!ok)return;
  if(!t||!t.jul){el.classList.add("hide");return}
  const now=Date.now(),lob=t.st==="lobby",inn=t.u.includes(meId),ch=(v,on)=>'<i class="tch'+(on?" on":"")+'" style="font-style:normal">'+v+"</i>";
  el.innerHTML="";el.classList.remove("hide");
@@ -1759,7 +1762,7 @@ async function apReset(){
  catch(e){apMsg("KUNDE INTE NOLLSTÄLLA: "+(e.message||e.code))}
 }
 chatInit();
-function startGlobal(){ttInit();$("gstn").onclick=e=>{if(e.target&&e.target.closest&&e.target.closest("#gpl")&&db)openPlayers()};refreshGlobal();renderSwc();setInterval(refreshGlobal,60000);setInterval(renderSwc,60000)}
+function startGlobal(){ttInit();$("gstn").onclick=e=>{if(e.target&&e.target.closest&&e.target.closest("#gpl")&&db)openPlayers()};refreshGlobal();renderSwc();renderJul();setInterval(refreshGlobal,60000);setInterval(renderSwc,60000);setInterval(renderJul,60000)}
 const TG="#fcc419",TD="#e0a800",TL="#fff3bf",TN2="#5d4037";
 const TRS=[
  [[8,4,16,10,TG],[10,14,12,3,TG],[14,17,4,8,TD],[9,25,14,3,TG],[4,6,4,2,TG],[4,6,2,7,TG],[4,11,4,2,TG],[24,6,4,2,TG],[26,6,2,7,TG],[24,11,4,2,TG],[10,5,2,8,TL],[6,28,20,8,TN2],[10,30,12,4,"#222222"]],
@@ -1909,7 +1912,7 @@ function openTour(c){
  tunsub=tref.onSnapshot(s=>{if(!s.exists)return;tdata=s.data();renderTour()},e=>{$("err").textContent="FEL: "+e.message});
  PUBM={};PUBT={};PUBF=0;punsub=db.collection("pub").where("tc","==",c).limit(100).onSnapshot(sn=>{const o=PUBM;PUBM={};sn.docs.forEach(d=>{const v=d.data();PUBM[v.k]=v;if(PUBF&&(!o[v.k]||(o[v.k].r||[]).length!==(v.r||[]).length))PUBT[v.k]=Date.now()});PUBF=1;if(tdata)renderTour()},e=>{});
 }
-function leaveTour(){hideTour();tdata=null;$("lobby").classList.remove("hide");$("game").classList.add("hide")}
+function leaveTour(){hideTour();tdata=null;$("lobby").classList.remove("hide");$("game").classList.add("hide");try{renderJul()}catch(e){}}
 async function startTour(){
  const t=tdata;if(!t||t.o!==meId||t.u.length!==t.sz||t.st!=="lobby")return;
  const u=t.u.slice();for(let i=u.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[u[i],u[j]]=[u[j],u[i]]}
