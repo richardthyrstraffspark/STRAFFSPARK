@@ -224,7 +224,7 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <div class="box hide" id="lgl"><p>MINA LIGOR</p><div id="lgm">INGA ÄNNU</div></div>
  <div class="box" id="gst"><p>I SPELET JUST NU</p><div id="gstn">LADDAR...</div><div id="plst" class="hide"></div></div>
  <div class="box" id="nmbox"><p>DITT NAMN</p><input id="nm" maxlength="10" placeholder="NAMN"><div id="mtm" class="hide"></div></div>
- <div style="font-size:7px;color:var(--mu)">VERSION 2026-12-21 · JUL2</div>
+ <div style="font-size:7px;color:var(--mu)">VERSION 2026-12-21 · JUL3</div>
  <div class="box hide" id="lout"><div class="ml2"><div class="ml2l"><div class="ml2n wr" id="loutt"></div></div><button id="lob" class="dn">LOGGA UT</button></div></div>
 </div>
 <div id="tour" class="hide">
@@ -1033,6 +1033,12 @@ const PUSH_URL="https://pushping-apgrulbpiq-lz.a.run.app";
 function showPst(){const e=$("pst");if(!e)return;const v=ls("pushlast");e.textContent=v?"SENASTE PUSH-ANROP: "+v:"";e.classList.toggle("hide",!v)}
 function pstat(m){ls("pushlast",String(m).toUpperCase()+" ("+new Date().toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"})+")");showPst()}
 async function pushPing(c){try{const u=fbAuth.currentUser;if(!u||!c)return;const t=await u.getIdToken();const r=await fetch(PUSH_URL,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({c})});let m="HTTP "+r.status;try{const j=await r.json();if(j&&j.sent!==undefined)m="SKICKADE "+j.sent+(j.why?" · "+j.why:"")+(j.err&&j.err.length?" · FEL "+j.err.join(","):"");else if(j&&j.why)m="HTTP "+r.status+" · "+j.why}catch(e){}pstat(m)}catch(e){pstat("FEL "+String(e&&e.message||e).slice(0,40))}}
+let JM=[];
+// Julserien: matcher som motståndaren har startat och som väntar på mig (jag finns ännu inte i matchens spelarlista).
+function jmWait(){
+ const td=TDOCS.find(x=>x.id==="JUL26"),t=td&&td.data();if(!t||t.st!=="run")return[];
+ return JM.filter(q=>{const m=q.m;if(!m||!m.p||m.p[1]||m.p[0]===meId||!m.tn||!(m.kicks||[]).length)return false;
+  const e=(t.gm||{})[String(m.tn.k).slice(1)];return !!(e&&!e.w&&(e.a===meId||e.b===meId))}).map(q=>String(q.m.tn.k))}
 let HM=[],HDN=[];try{HM=JSON.parse(ls("hm")||"[]")}catch(e){}
 // Gamla matcher döljs bara i listan (visning i den egna webbläsaren). Inget skrivs till matchen eller cupen.
 function staleM(id,m){
@@ -1056,11 +1062,12 @@ function renderMine(docs){
   if(mine)ch.push(["DIN TUR",1]);else HDN.push(d.id);if(m.tr)ch.push(["TRÄNING",0]);if(!m.p[1])ch.push(["VÄNTAR",0]);
   row((m.p[1]||m.tn)?"MOT "+((m.n||[])[o]||"?"):"VÄNTAR PÅ MOTSPELARE",dn+"/10 · "+d.id,ch,()=>{ls("name",myName());join(d.id)},(!m.tn&&!m.lg)?()=>delMatch(d.id):null,0)});
  const ids=new Set(docs.map(d=>d.id));
+ const jw=jmWait();
  TDOCS.forEach(d=>{const t=d.data();if(!t||t.st!=="run"||!t.pl)return;const tl=t.name||d.id;
   const add=(key,e,label)=>{if(!e||e.w||!e.a||!e.b||e.a==="DL"||e.b==="DL"||(e.a!==meId&&e.b!==meId)||ids.has(d.id+"-"+key))return;
    const op=e.a===meId?e.b:e.a,on=String(((t.pl||{})[op]||{}).n||"?");
-   row("MOT "+on,label+(e.dl?" · FRIST "+new Date(e.dl).toLocaleString("sv-SE",{weekday:"short",hour:"2-digit",minute:"2-digit"}).toUpperCase():""),[],()=>playTourX(d.id,key),null);n++};
-  if(t.gs&&t.ph==="g"){let jc=0;Object.keys(t.gm||{}).forEach(k=>{if(t.jul){const e=t.gm[k];if(e&&!e.w&&(e.a===meId||e.b===meId)&&++jc>3)return}add("G"+k,t.gm[k],tl+" · "+(t.jul?"JULSERIEN":"GRUPP "+t.gm[k].g))})}
+   row("MOT "+on,label+(e.dl?" · FRIST "+new Date(e.dl).toLocaleString("sv-SE",{weekday:"short",hour:"2-digit",minute:"2-digit"}).toUpperCase():""),jw.includes(key)?[["DIN TUR",1]]:[],()=>playTourX(d.id,key),null);n++};
+  if(t.gs&&t.ph==="g"){let jc=0;Object.keys(t.gm||{}).forEach(k=>{if(t.jul){const e=t.gm[k];if(e&&!e.w&&(e.a===meId||e.b===meId)&&!jw.includes("G"+k)&&++jc>3)return}add("G"+k,t.gm[k],tl+" · "+(t.jul?"JULSERIEN":"GRUPP "+t.gm[k].g))})}
   else Object.keys(t.m||{}).forEach(k=>{const P=mpos(t.ks||t.sz,+k);if(P)add(k,t.m[k],tl+" · "+roundName(P.R2[P.r].c))})});
  if(!n)el.textContent="INGA ÄNNU";
  const hc=docs.filter(d=>HM.includes(d.id)).length;
@@ -2213,8 +2220,8 @@ function renderTour(){
  else if(t.st==="run"&&t.gs&&t.ph==="g"){
   const my=Object.keys(t.gm||{}).filter(k=>!t.gm[k].w&&(t.gm[k].a===meId||t.gm[k].b===meId));
   if(!my.length)note("DU HAR SPELAT ALLA DINA GRUPPMATCHER. VÄNTAR PÅ DE ANDRA.");
-  else{const left=t.gm[my[0]].dl-Date.now();note("TID KVAR I GRUPPSPELET: "+Math.max(0,Math.floor(left/3600000))+" T "+Math.max(0,Math.floor(left%3600000/60000))+" MIN");
-   (t.jul&&note(my.length+" MATCHER KVAR (DE FEM FÖRSTA VISAS)"),t.jul?my.slice(0,5):my).forEach(k=>{const e=t.gm[k];note((t.jul?"":"GRUPP "+e.g+": ")+nameOf(e.a)+" MOT "+nameOf(e.b));btn("SPELA",()=>playTour("G"+k));ck("G"+k);if(left<=0)btn("KRÄV WALKOVER",()=>claimWo("G"+k))})}
+  else{const jw2=jmWait(),left=t.gm[my[0]].dl-Date.now();note("TID KVAR I GRUPPSPELET: "+Math.max(0,Math.floor(left/3600000))+" T "+Math.max(0,Math.floor(left%3600000/60000))+" MIN");
+   (t.jul&&note(my.length+" MATCHER KVAR (STARTADE MATCHER FÖRST, SEDAN DE FEM FÖRSTA)"),t.jul?my.slice().sort((a,b)=>jw2.includes("G"+b)-jw2.includes("G"+a)).slice(0,Math.max(5,jw2.length)):my).forEach(k=>{const e=t.gm[k];note((t.jul?"":"GRUPP "+e.g+": ")+nameOf(e.a)+" MOT "+nameOf(e.b)+(jw2.includes("G"+k)?" · DIN TUR":""));btn("SPELA",()=>playTour("G"+k));ck("G"+k);if(left<=0)btn("KRÄV WALKOVER",()=>claimWo("G"+k))})}
  }else if(t.st==="run"){
   const k=Object.keys(m).map(Number).find(k=>!m[k].w&&(m[k].a===meId||m[k].b===meId));
   if(k===undefined)note("DU ÄR UTE UR TURNERINGEN. DU KAN FORTFARANDE FÖLJA SLUTSPELET HÄR.");
@@ -2254,6 +2261,7 @@ window.addEventListener("error",e=>{$("err").textContent="FEL: "+e.message});
  let h="";try{h=(location.hash||"").replace("#","")}catch(e){}
  const mm=h.match(/^([mtl])=([A-Za-z0-9]{5})$/i);
  db.collection("matches").where("p","array-contains",meId).limit(300).onSnapshot(sn=>renderMine(sn.docs),e=>{});
+ db.collection("matches").where("tn.c","==","JUL26").limit(300).onSnapshot(sn=>{JM=sn.docs.map(d=>({id:d.id,m:d.data()}));try{renderMine(LASTDOCS)}catch(e){}try{if(tdata&&tcode==="JUL26"&&!$("tour").classList.contains("hide"))renderTour()}catch(e){}},e=>{});
  db.collection("tournaments").where("u","array-contains",meId).limit(100).onSnapshot(sn=>renderTl(sn.docs),e=>{});
  if(mm)handleInvite(mm[1].toLowerCase(),mm[2].toUpperCase());else{const c=h||ls("last");if(c)join(c)}
 })();
