@@ -224,7 +224,7 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <div class="box hide" id="lgl"><p>MINA LIGOR</p><div id="lgm">INGA ÄNNU</div></div>
  <div class="box" id="gst"><p>I SPELET JUST NU</p><div id="gstn">LADDAR...</div><div id="plst" class="hide"></div></div>
  <div class="box" id="nmbox"><p>DITT NAMN</p><input id="nm" maxlength="10" placeholder="NAMN"><div id="mtm" class="hide"></div></div>
- <div style="font-size:7px;color:var(--mu)">VERSION 2026-12-24 · JUL4</div>
+ <div style="font-size:7px;color:var(--mu)">VERSION 2026-12-24 · JUL5</div>
  <div class="box hide" id="lout"><div class="ml2"><div class="ml2l"><div class="ml2n wr" id="loutt"></div></div><button id="lob" class="dn">LOGGA UT</button></div></div>
 </div>
 <div id="tour" class="hide">
@@ -1067,7 +1067,7 @@ function renderMine(docs){
   const add=(key,e,label)=>{if(!e||e.w||!e.a||!e.b||e.a==="DL"||e.b==="DL"||(e.a!==meId&&e.b!==meId)||ids.has(d.id+"-"+key))return;
    const op=e.a===meId?e.b:e.a,on=String(((t.pl||{})[op]||{}).n||"?");
    row("MOT "+on,label+(e.dl?" · FRIST "+new Date(e.dl).toLocaleString("sv-SE",{weekday:"short",hour:"2-digit",minute:"2-digit"}).toUpperCase():""),jw.includes(key)?[["DIN TUR",1]]:[],()=>playTourX(d.id,key),null);n++};
-  if(t.gs&&t.ph==="g"){let jc=0;Object.keys(t.gm||{}).forEach(k=>{if(t.jul){const e=t.gm[k];if(e&&!e.w&&(e.a===meId||e.b===meId)&&!jw.includes("G"+k)&&++jc>3)return}add("G"+k,t.gm[k],tl+" · "+(t.jul?"JULSERIEN":"GRUPP "+t.gm[k].g))})}
+  if(t.gs&&t.ph==="g"){let jc=0;Object.keys(t.gm||{}).forEach(k=>{if(t.jul){const e=t.gm[k];if(e&&!e.w&&(e.a===meId||e.b===meId)&&!jw.includes("G"+k)&&++jc>3)return}add("G"+k,t.gm[k],tl+" · "+(t.jul?"JULSERIEN":"GRUPP "+t.gm[k].g))});if(t.jul){const mc=Object.keys(t.gm||{}).filter(k=>{const e=t.gm[k];return e&&!e.w&&(e.a===meId||e.b===meId)}).length,wc=jw.length;if(mc>Math.min(mc-wc,3)+wc){row("ALLA DINA MATCHER I JULSERIEN ("+mc+" KVAR)","VÄLJ VEM DU VILL MÖTA",[],()=>openTour(d.id),null);n++}}}
   else Object.keys(t.m||{}).forEach(k=>{const P=mpos(t.ks||t.sz,+k);if(P)add(k,t.m[k],tl+" · "+roundName(P.R2[P.r].c))})});
  if(!n)el.textContent="INGA ÄNNU";
  const hc=docs.filter(d=>HM.includes(d.id)).length;
@@ -2196,6 +2196,16 @@ function kHtml(t){
   x+="<p>"+roundName(rr.c)+"<br><span style=\"font-size:8px;color:var(--mu)\">"+n+"/"+rr.c+" KLARA</span></p>";
   for(let j=0;j<rr.c;j++)x+=kCard(t,rr.st+j)});
  return x}
+// Julserien: alla spelarens kvarvarande matcher som en kompakt lista, så att man själv väljer vem man möter.
+function juList(t,my,jw2,act,nameOf){
+ const op=k=>{const e=t.gm[k];return e.a===meId?e.b:e.a},p=document.createElement("p");
+ p.textContent=my.length+" MATCHER KVAR. VÄLJ SJÄLV VEM DU VILL MÖTA. STARTADE MATCHER ÄR FÖRST.";act.appendChild(p);
+ my.slice().sort((a,b)=>(jw2.includes("G"+b)-jw2.includes("G"+a))||String(nameOf(op(a))).localeCompare(String(nameOf(op(b))))).forEach(k=>{
+  const r=mkE("div",null,"ml2"),l=mkE("div",null,"ml2l");
+  l.appendChild(mkE("div","MOT "+String(nameOf(op(k))).toUpperCase(),"ml2n"));r.appendChild(l);
+  if(jw2.includes("G"+k))r.appendChild(mkE("i","DIN TUR","tch on"));
+  r.appendChild(btnE("▸",()=>playTour("G"+k),"go"));act.appendChild(r)});
+ return[]}
 function renderTour(){
  tourAI(tdata);watchMine(tdata);
  if(tdata.swc&&tdata.st==="lobby"&&Date.now()>=tdata.swc.s&&tdata.u.includes(meId)&&!aiSet["st"+tcode]){aiSet["st"+tcode]=1;autoStartCup(tdata,tcode)}
@@ -2230,7 +2240,7 @@ function renderTour(){
   const my=Object.keys(t.gm||{}).filter(k=>!t.gm[k].w&&(t.gm[k].a===meId||t.gm[k].b===meId));
   if(!my.length)note("DU HAR SPELAT ALLA DINA GRUPPMATCHER. VÄNTAR PÅ DE ANDRA.");
   else{const jw2=jmWait(),left=t.gm[my[0]].dl-Date.now();note("TID KVAR I GRUPPSPELET: "+Math.max(0,Math.floor(left/3600000))+" T "+Math.max(0,Math.floor(left%3600000/60000))+" MIN");
-   (t.jul&&note(my.length+" MATCHER KVAR (STARTADE MATCHER FÖRST, SEDAN DE FEM FÖRSTA)"),t.jul?my.slice().sort((a,b)=>jw2.includes("G"+b)-jw2.includes("G"+a)).slice(0,Math.max(5,jw2.length)):my).forEach(k=>{const e=t.gm[k];note((t.jul?"":"GRUPP "+e.g+": ")+nameOf(e.a)+" MOT "+nameOf(e.b)+(jw2.includes("G"+k)?" · DIN TUR":""));btn("SPELA",()=>playTour("G"+k));ck("G"+k);if(left<=0)btn("KRÄV WALKOVER",()=>claimWo("G"+k))})}
+   (t.jul?juList(t,my,jw2,act,nameOf):my).forEach(k=>{const e=t.gm[k];note((t.jul?"":"GRUPP "+e.g+": ")+nameOf(e.a)+" MOT "+nameOf(e.b)+(jw2.includes("G"+k)?" · DIN TUR":""));btn("SPELA",()=>playTour("G"+k));ck("G"+k);if(left<=0)btn("KRÄV WALKOVER",()=>claimWo("G"+k))})}
  }else if(t.st==="run"){
   const k=Object.keys(m).map(Number).find(k=>!m[k].w&&(m[k].a===meId||m[k].b===meId));
   if(k===undefined)note("DU ÄR UTE UR TURNERINGEN. DU KAN FORTFARANDE FÖLJA SLUTSPELET HÄR.");
