@@ -224,7 +224,7 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <div class="box hide" id="lgl"><p>MINA LIGOR</p><div id="lgm">INGA ÄNNU</div></div>
  <div class="box" id="gst"><p>I SPELET JUST NU</p><div id="gstn">LADDAR...</div><div id="plst" class="hide"></div></div>
  <div class="box" id="nmbox"><p>DITT NAMN</p><input id="nm" maxlength="10" placeholder="NAMN"><div id="mtm" class="hide"></div></div>
- <div style="font-size:7px;color:var(--mu)">VERSION 2026-12-21 · JUL3</div>
+ <div style="font-size:7px;color:var(--mu)">VERSION 2026-12-24 · JUL4</div>
  <div class="box hide" id="lout"><div class="ml2"><div class="ml2l"><div class="ml2n wr" id="loutt"></div></div><button id="lob" class="dn">LOGGA UT</button></div></div>
 </div>
 <div id="tour" class="hide">
@@ -1855,7 +1855,15 @@ async function reportGroup(tc,k,win,wo,n,sc0){
   await tr.update(u)}catch(x){console.error(x);if((n||0)<6)setTimeout(()=>reportGroup(tc,k,win,wo,(n||0)+1,sc0),800+Math.random()*2500)}
 }
 function grpHtml(t,nmo){
- const J=!!t.jul;let x="<p>"+(J?"TABELL":"GRUPPSPEL")+"</p>";const gm=t.gm||{},cs='style="grid-template-columns:1.6em 1fr 2.4em 2.4em 2.4em 3em'+(J?" 2.4em":"")+'"';
+ const J=!!t.jul;let x=J?'<div style="display:flex;gap:6px;margin-bottom:8px"><button class="kv'+(jview==="t"?" on":"")+'" data-jv="t">TABELL</button><button class="kv'+(jview==="r"?" on":"")+'" data-jv="r">RESULTAT</button></div>':"<p>GRUPPSPEL</p>";const gm=t.gm||{};
+ if(J&&jview==="r"){
+  const L=Object.keys(gm).filter(k=>gm[k].w).sort((a,b)=>(gm[b].ft||0)-(gm[a].ft||0));
+  x+="<p>"+L.length+" AV "+Object.keys(gm).length+" MATCHER SPELADE</p>";
+  if(!L.length)x+="<div>INGA RESULTAT ÄNNU.</div>";
+  L.forEach(k=>{const e=gm[k],c=e.sc||{},P=PUBM["G"+k];
+   x+='<div class="ml gm"><div class="mg"><span class="nm">'+nmo(e.a)+"</span>"+dotH(P,e.a)+'<span class="nm">'+nmo(e.b)+"</span>"+dotH(P,e.b)+'<span class="sc2">'+(e.w==="DL"?"INGEN VINNARE":(e.wo?"WALKOVER":(c[e.a]||0)+"–"+(c[e.b]||0))+" 🏆 "+nmo(e.w))+"</span></div>"+tvBtn(t,"G"+k,e)+"</div>"});
+  return x}
+ const cs='style="grid-template-columns:1.6em 1fr 2.4em 2.4em 2.4em 3em'+(J?" 2.4em":"")+'"';
  Object.keys(t.g).sort().forEach(gn=>{
   x+=(J?"":"<p>GRUPP "+gn+"</p>")+'<div class="tb hd" '+cs+"><span>#</span><span>SPELARE</span><span>SM</span><span>V</span><span>F</span><span>MS</span>"+(J?"<span>P</span>":"")+"</div>";
   standings(t,gn).forEach((r,i)=>{x+='<div class="tb" '+cs+"><span>"+(i+1)+"</span><span>"+(i<t.ga?"▶ ":"")+nmo(r.id)+"</span><span>"+r.sm+"</span><span>"+r.v+"</span><span>"+r.f+"</span><span>"+(r.gf-r.ga)+"</span>"+(J?"<span>"+r.v*2+"</span>":"")+"</div>"});
@@ -2165,7 +2173,7 @@ function clkPut(el,i){el.textContent=i?i.txt:"";if(i)el.style.color=i.red?"#f03e
 function tclkSet(){const b=$("tcb");if(!b)return;const i=tclkInfo(tdata);b.classList.toggle("hide",!i);if(!i)return;$("tcl").textContent=i.lab;const q=$("tct");q.textContent=i.time;q.style.color=i.red?"#f03e3e":"var(--ac)";q.style.fontSize=i.exp?"10px":"18px";$("tcn").textContent=i.cnt}
 function swclkSet(){[["swcb","swl","swt","swn",SWCT],["swcb2","swl2","swt2","swn2",SWCT2]].forEach(a=>{const b=$(a[0]);if(!b)return;const i=tclkInfo(a[4]);b.classList.toggle("hide",!i);if(!i)return;$(a[1]).textContent=i.lab;const q=$(a[2]);q.textContent=i.time;q.style.color=i.red?"#f03e3e":"var(--ac)";q.style.fontSize=i.exp?"10px":"18px";$(a[3]).textContent=i.cnt})}
 setInterval(()=>{if(tdata&&!$("tour").classList.contains("hide")){tclkSet();tvSync()}swclkSet();if(M)mclkSet();kclkSet()},1000);
-let kview=ls("kview")==="t"?"t":"l";
+let kview=ls("kview")==="t"?"t":"l",jview=ls("jview")==="r"?"r":"t";
 const flS=(t,id,w,h)=>{const q=id&&(t.pl||{})[id];return q&&FL[q.t]?"<svg viewBox=\"0 0 30 20\" width=\""+w+"\" height=\""+h+"\" style=\"border:1px solid #000;display:block;flex:none\">"+FL[q.t]+"</svg>":""};
 const shortRn=c=>c===1?"FINAL":c===2?"SEMI":c===4?"KVART":c===8?"ÅTTONDEL":c*2+" SPELARE";
 function kGoals(P,id){if(!P||!P.p||!P.r)return"";const i=P.p.indexOf(id);if(i<0)return"";let g=0;for(let q=i;q<P.r.length;q+=2)if(P.r[q]==="G")g++;return String(g)}
@@ -2206,6 +2214,7 @@ function renderTour(){
  const ksc0=$("tbody").querySelector(".ksc"),kscL=ksc0?ksc0.scrollLeft:0;
  $("tbody").innerHTML=x;{const k2=$("tbody").querySelector(".ksc");if(k2)k2.scrollLeft=kscL}
  [...$("tbody").querySelectorAll("button[data-kv]")].forEach(b=>b.onclick=()=>{kview=b.dataset.kv;ls("kview",kview);renderTour()});
+ [...$("tbody").querySelectorAll("button[data-jv]")].forEach(b=>b.onclick=()=>{jview=b.dataset.jv;ls("jview",jview);renderTour()});
  renderTvList(t);renderAdm(t);
  $("tvs").classList.toggle("hide",t.st==="lobby");
  [...$("tbody").querySelectorAll("button[data-rp]")].forEach(b=>b.onclick=()=>{const k=b.dataset.rp;if(tvK===k){tvStop();tvSig="";renderTour()}else{tvMan=true;tvStart(k,b.dataset.m==="r");tvSig="";renderTour();try{$("tvs").scrollIntoView({block:"center"})}catch(e){}}});
