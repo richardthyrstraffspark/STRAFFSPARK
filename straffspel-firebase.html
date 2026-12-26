@@ -178,6 +178,12 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
 .apr{display:flex;align-items:center;gap:6px;margin:6px 0;text-align:left}.apr b{width:8.5em;flex:none;font-weight:400;color:var(--mu);font-size:7px}
 #apv select{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;padding:6px;margin:3px}.apr select{flex:1;min-width:0;margin:0}
 #apv button{font-size:8px;padding:8px 10px;border-width:3px;box-shadow:2px 2px 0 var(--fg)}#apv button.sm{box-shadow:none;border:0}
+[data-u]{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.un{display:block;font:11px/1.3 ui-monospace,Menlo,monospace;text-transform:lowercase;color:var(--mu);overflow:hidden;text-overflow:ellipsis;text-decoration:none}
+.kr.w .un{color:#10163a}
+.ad{display:inline-block;width:10px;height:10px;flex:none;background:#37b24d}.ad.off{background:var(--mu);opacity:.5}
+#ucard{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+#ucard.hide{display:none}#ucard .box{width:100%;max-width:320px;text-align:center;overflow-wrap:anywhere}
 #apw{color:#f03e3e;font-size:8px;min-height:1.7em}#apm{font-size:8px;min-height:1.7em}
 </style>
 </head>
@@ -190,6 +196,7 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <div class="box hide" id="jul"></div>
  <div class="tvf" id="ttv"><div class="tvscr"><div id="ttx" class="nofix"></div></div><div id="ttin"><label for="ttn">SIDA</label><input id="ttn" maxlength="3" inputmode="numeric" placeholder="100" autocomplete="off"></div><div id="ttadm" class="hide"></div></div>
  <div class="box"><p>MINA MATCHER</p><div id="ml">INGA ÄNNU</div></div>
+ <div class="box hide" id="plbox"></div>
  <div class="box hide" id="chadm"></div>
  <div class="box hide" id="apadm"></div>
  <div class="box hide" id="iab"><p>⚠ DU HAR ÖPPNAT SIDAN I EN APP-WEBBLÄSARE (T.EX. INSTAGRAM). DEN KOMMER INTE IHÅG DIG, SÅ DU KAN BLI TVÅ SPELARE. ÖPPNA LÄNKEN I CHROME ELLER SAFARI I STÄLLET.</p><button id="iabc">KOPIERA LÄNK</button><button id="iabg" class="hide">ÖPPNA I CHROME</button></div>
@@ -224,7 +231,7 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <div class="box hide" id="lgl"><p>MINA LIGOR</p><div id="lgm">INGA ÄNNU</div></div>
  <div class="box" id="gst"><p>I SPELET JUST NU</p><div id="gstn">LADDAR...</div><div id="plst" class="hide"></div></div>
  <div class="box" id="nmbox"><p>DITT NAMN</p><input id="nm" maxlength="10" placeholder="NAMN"><div id="mtm" class="hide"></div></div>
- <div style="font-size:7px;color:var(--mu)">VERSION 2026-12-24 · JUL8</div>
+ <div style="font-size:7px;color:var(--mu)">VERSION 2026-12-26 · SPELARE1</div>
  <div class="box hide" id="lout"><div class="ml2"><div class="ml2l"><div class="ml2n wr" id="loutt"></div></div><button id="lob" class="dn">LOGGA UT</button></div></div>
 </div>
 <div id="tour" class="hide">
@@ -282,6 +289,7 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <button class="sm" id="lv">TILLBAKA</button>
 </div>
 </main>
+<div id="ucard" class="hide"></div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
 import{getAuth,signInAnonymously,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,signInWithCredential,GoogleAuthProvider,EmailAuthProvider,linkWithCredential,linkWithPopup,signOut,updateProfile,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
@@ -623,7 +631,7 @@ function ui(){
  const st=state(),g=[0,0],res=[[],[]];
  M.kicks.forEach(k=>{if(k.save!==undefined){const gl=k.shot!==k.save;if(gl)g[k.s]++;res[k.s].push(gl)}});
  const dots=p=>Array.from({length:Math.max(5,res[p].length)},(_,i)=>'<span class="dot '+(res[p][i]===undefined?'':res[p][i]?'g':'m')+'"></span>').join("");
- $("score").innerHTML=[0,1].map(p=>'<div><span class="dot" style="background:'+kit(p).s+';border-color:'+kit(p).s+'"></span> '+nm(p).slice(0,9)+(p===idx?" (DU)":"")+'<br><b>'+g[p]+'</b><br>'+dots(p)+'</div>').join("");
+ $("score").innerHTML=[0,1].map(p=>'<div><span class="dot" style="background:'+kit(p).s+';border-color:'+kit(p).s+'"></span> <span'+uAttr(M.p[p])+'>'+nm(p).slice(0,9)+'</span>'+(p===idx?" (DU)":"")+uSub(M.p[p],(M.n||[])[p])+'<br><b>'+g[p]+'</b><br>'+dots(p)+'</div>').join("");
  const mode=st.who===idx?st.need:"",ok=$("ok");ok.classList.add("hide");
  if(mode==="shoot"&&!nextNum)nextNum=pickNum(idx);if(mode!=="shoot")nextNum=0;
  let t="";
@@ -945,7 +953,7 @@ function updateTurns(docs){
  docs.forEach(d=>{const m=d.data();if(!m||!m.p||d.id===code||staleM(d.id,m))return;const t=turnOf(m);if(t&&m.p[t.w]===meId)L.push({id:d.id,m,t})});
  el.classList.toggle("hide",!L.length);
  if(L.length){el.appendChild(mkE("p","DIN TUR ("+L.length+")"));
-  L.forEach(q=>{const o=q.m.p[0]===meId?0:1,r=mkE("div",null,"ml2"),l=mkE("div",null,"ml2l");l.appendChild(mkE("div",(q.t.need==="shoot"?"SLÅ MOT ":"RÄDDA MOT ")+String((q.m.n||[])[1-o]||"?"),"ml2n"));{const sd=mkE("div",q.id,"ml2s");l.appendChild(sd)};r.appendChild(l);r.appendChild(btnE("▸",()=>{ls("name",myName());join(q.id)},"go"));el.appendChild(r)})}
+  L.forEach(q=>{const o=q.m.p[0]===meId?0:1,r=mkE("div",null,"ml2"),l=mkE("div",null,"ml2l");{const d=mkE("div",(q.t.need==="shoot"?"SLÅ MOT ":"RÄDDA MOT ")+String((q.m.n||[])[1-o]||"?"),"ml2n");uMark(d,q.m.p[1-o],(q.m.n||[])[1-o]);l.appendChild(d)}{const sd=mkE("div",q.id,"ml2s");l.appendChild(sd)};r.appendChild(l);r.appendChild(btnE("▸",()=>{ls("name",myName());join(q.id)},"go"));el.appendChild(r)})}
  const n=L.length,base="STRAFFSPARK";
  if(blinkT){clearInterval(blinkT);blinkT=null}
  document.title=n?"("+n+") DIN TUR · "+base:base;
@@ -1062,17 +1070,17 @@ function renderMine(docs){
   if(m&&m.p&&m.p[1]&&!m.tr&&overM(m)&&!repd[d.id]&&!GM.some(g=>g.id===d.id)){repd[d.id]=1;recordGame(d.id,m)}});
  docs=docs.slice().sort((a,b)=>((b.data()||{}).t||0)-((a.data()||{}).t||0));
  const el=$("ml");el.innerHTML="";let n=0;HDN=[];
- const row=(name,sub,chips,go,del,ck)=>{const r=mkE("div",null,"ml2"),L=mkE("div",null,"ml2l");L.appendChild(mkE("div",name,"ml2n"));if(sub){const sd=mkE("div",sub,"ml2s");if(ck){sd.className="ml2s kclk";sd.dataset.ku=ck;sd.dataset.pre=sub+" · "}L.appendChild(sd)}r.appendChild(L);chips.forEach(c=>r.appendChild(mkE("i",c[0],"tch"+(c[1]?" on":""))));r.appendChild(btnE("▸",go,"go"));if(del)r.appendChild(btnE("X",del,"go dn"));el.appendChild(r)};
+ const row=(name,sub,chips,go,del,ck,uid,nick)=>{const r=mkE("div",null,"ml2"),L=mkE("div",null,"ml2l"),ne=mkE("div",name,"ml2n");uMark(ne,uid,nick);L.appendChild(ne);if(sub){const sd=mkE("div",sub,"ml2s");if(ck){sd.className="ml2s kclk";sd.dataset.ku=ck;sd.dataset.pre=sub+" · "}L.appendChild(sd)}r.appendChild(L);chips.forEach(c=>r.appendChild(mkE("i",c[0],"tch"+(c[1]?" on":""))));r.appendChild(btnE("▸",go,"go"));if(del)r.appendChild(btnE("X",del,"go dn"));el.appendChild(r)};
  docs.forEach(d=>{const m=d.data();if(!m||!m.p||overM(m)||staleM(d.id,m))return;n++;
   const dn=(m.kicks||[]).filter(k=>k.save!==undefined).length,o=m.p[0]===meId?1:0,mine=(t0=>t0&&m.p[t0.w]===meId)(turnOf(m)),ch=[];
   if(mine)ch.push(["DIN TUR",1]);else HDN.push(d.id);if(m.tr)ch.push(["TRÄNING",0]);if(!m.p[1])ch.push(["VÄNTAR",0]);
-  row((m.p[1]||m.tn)?"MOT "+((m.n||[])[o]||"?"):"VÄNTAR PÅ MOTSPELARE",dn+"/10 · "+d.id,ch,()=>{ls("name",myName());join(d.id)},(!m.tn&&!m.lg)?()=>delMatch(d.id):null,0)});
+  row((m.p[1]||m.tn)?"MOT "+((m.n||[])[o]||"?"):"VÄNTAR PÅ MOTSPELARE",dn+"/10 · "+d.id,ch,()=>{ls("name",myName());join(d.id)},(!m.tn&&!m.lg)?()=>delMatch(d.id):null,0,m.p[o],(m.n||[])[o])});
  const ids=new Set(docs.map(d=>d.id));
  const jw=jmWait();
  TDOCS.forEach(d=>{const t=d.data();if(!t||t.st!=="run"||!t.pl)return;const tl=t.name||d.id;
   const add=(key,e,label)=>{if(!e||e.w||!e.a||!e.b||e.a==="DL"||e.b==="DL"||(e.a!==meId&&e.b!==meId)||ids.has(d.id+"-"+key))return;
    const op=e.a===meId?e.b:e.a,on=String(((t.pl||{})[op]||{}).n||"?");
-   row("MOT "+on,label+(e.dl?" · FRIST "+new Date(e.dl).toLocaleString("sv-SE",{weekday:"short",hour:"2-digit",minute:"2-digit"}).toUpperCase():""),jw.includes(key)?[["DIN TUR",1]]:[],()=>playTourX(d.id,key),null);n++};
+   row("MOT "+on,label+(e.dl?" · FRIST "+new Date(e.dl).toLocaleString("sv-SE",{weekday:"short",hour:"2-digit",minute:"2-digit"}).toUpperCase():""),jw.includes(key)?[["DIN TUR",1]]:[],()=>playTourX(d.id,key),null,0,op,on);n++};
   if(t.gs&&t.ph==="g"){let jc=0;Object.keys(t.gm||{}).forEach(k=>{if(t.jul){const e=t.gm[k];if(e&&!e.w&&(e.a===meId||e.b===meId)&&!jw.includes("G"+k)&&++jc>3)return}add("G"+k,t.gm[k],tl+" · "+(t.jul?"JULSERIEN":"GRUPP "+t.gm[k].g))});if(t.jul){const mc=Object.keys(t.gm||{}).filter(k=>{const e=t.gm[k];return e&&!e.w&&(e.a===meId||e.b===meId)}).length,wc=jw.length;if(mc>Math.min(mc-wc,3)+wc){row("ALLA DINA MATCHER I JULSERIEN ("+mc+" KVAR)","VÄLJ VEM DU VILL MÖTA",[],()=>openTour(d.id),null);n++}}}
   else Object.keys(t.m||{}).forEach(k=>{const P=mpos(t.ks||t.sz,+k);if(P)add(k,t.m[k],tl+" · "+roundName(P.R2[P.r].c))})});
  if(!n)el.textContent="INGA ÄNNU";
@@ -1143,7 +1151,7 @@ function renderAcc(){
  else{t.textContent="DU SPELAR UTAN KONTO. MED KONTO ÄR DU ALLTID SAMMA SPELARE, ÄVEN I ANDRA WEBBLÄSARE.";btn("LOGGA IN / SKAPA KONTO",()=>$("accf").classList.toggle("hide"))}
 }
 function initAccount(){
- renderAcc();if(acct()){setupSocial();$("pinfo").after($("teambox"));$("mtm").classList.remove("hide");renderSw()}startGlobal();const u=fbAuth.currentUser;
+ renderAcc();if(acct()){setupSocial();$("pinfo").after($("teambox"));$("mtm").classList.remove("hide");renderSw()}startGlobal();startPlayers();const u=fbAuth.currentUser;
  if(u&&!u.isAnonymous&&!$("nm").value)$("nm").value=String(u.displayName||(u.email||"").split("@")[0]||"").toUpperCase().slice(0,10);
  if(inApp){$("agg").classList.add("hide");$("agl").classList.add("hide")}
  $("auc").onclick=async()=>{const n=$("au").value.trim().toLowerCase(),p=$("ap").value;
@@ -1173,12 +1181,73 @@ const getOnce=q=>new Promise((res,rej)=>{let un=null,dn=false;un=q.onSnapshot(sn
 const mkE=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
 const btnE=(txt,fn,cls)=>{const b=mkE("button",txt);b.onclick=fn;if(cls)b.className=cls;return b};
 const pmsg=m=>{$("pmsg").textContent=m};
+// SPELARE1: aktiva spelare och användarnamn. players/{uid}.seen skrivs varje minut när spelet är öppet.
+let PA={},paOk=false,paSig="",ucId="";
+const ACT_MS=150000,isAct=id=>Date.now()-((PA[id]||{}).seen||0)<ACT_MS;
+const accName=id=>String((PA[id]||{}).name||"");
+const seenTxt=id=>{const v=(PA[id]||{}).seen;if(!v)return"INTE AKTIV NU";if(isAct(id))return"AKTIV NU";const d=new Date(v),dg=Math.round((new Date().setHours(0,0,0,0)-new Date(v).setHours(0,0,0,0))/864e5);return"SENAST "+(dg===0?d.toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"}):dg===1?"I GÅR":d.toLocaleDateString("sv-SE",{day:"numeric",month:"numeric"}))};
+// Liten rad under nicknamet, bara när kontonamnet skiljer sig.
+function uSub(id,nick){if(!paOk||!id||id==="DL"||isAI(id))return"";const a=accName(id);if(a&&a.toLowerCase()===String(nick||"").toLowerCase())return"";return'<small class="un">'+(a?esc(a):"utan konto")+"</small>"}
+const uAttr=id=>id&&id!=="DL"&&!isAI(id)?' data-u="'+esc(id)+'"':"";
+function uMark(el,id,nick){if(!uAttr(id))return;el.dataset.u=id;el.dataset.n=nick;const h=uSub(id,nick);if(h)el.insertAdjacentHTML("beforeend",h)}
+function paChanged(){
+ renderPlBox();if(ucId)renderCard();
+ const sig=Object.keys(PA).map(k=>k+PA[k].name).sort().join("|");if(sig===paSig)return;paSig=sig;
+ try{if(tdata&&!$("tour").classList.contains("hide"))renderTour();renderMine(LASTDOCS);if(M&&code&&!$("game").classList.contains("hide"))ui()}catch(e){console.error(e)}
+}
+async function paLoad(all){
+ if(!db||document.hidden)return;
+ try{let q=db.collection("players");q=all?q.limit(500):q.where("seen",">",Date.now()-ACT_MS).limit(100);
+  const sn=await getOnce(q);let neu=false;
+  sn.docs.forEach(d=>{const v=d.data();if(!PA[d.id])neu=true;PA[d.id]={name:String(v.name||"?"),seen:v.seen||0}});
+  if(all)paOk=true;paChanged();if(!all&&neu&&paOk)renderPlBox()}catch(e){console.error(e)}
+}
+function paBeat(){if(db&&meId&&acct()&&!document.hidden)db.doc("players/"+meId).update({seen:Date.now()}).catch(()=>{})}
+function startPlayers(){
+ paBeat();paLoad(true);
+ setInterval(()=>{paBeat();paLoad(false)},60000);setInterval(()=>paLoad(true),600000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden){paBeat();paLoad(false)}});
+}
+function frEl(id,after){
+ if(id===meId)return mkE("span","DU");
+ if(!acct())return mkE("span","");
+ const f=FR.find(x=>x.u.includes(id)),er=e=>{$("err").textContent="KUNDE INTE SKICKA: "+(e.message||e.code)};
+ if(!f)return btnE("+ VÄN",async()=>{try{await db.doc("friendships/"+[meId,id].sort().join("_")).set({u:[meId,id],n:{[meId]:aName(),[id]:accName(id)},st:"pending",from:meId,t:Date.now()})}catch(e){er(e)}});
+ if(f.st==="ok")return mkE("span","VÄN");
+ if(f.from===meId)return mkE("span","SKICKAD");
+ return btnE("ACCEPTERA",()=>db.doc("friendships/"+f.id).update({st:"ok"}).catch(er));
+}
+function renderPlBox(){
+ const el=$("plbox");if(!el||!paOk)return;el.classList.remove("hide");el.innerHTML="";
+ const ids=Object.keys(PA).filter(i=>i!==meId).sort((a,b)=>PA[b].seen-PA[a].seen||PA[a].name.localeCompare(PA[b].name));
+ const n=ids.filter(isAct).length;el.appendChild(mkE("p","SPELARE · "+n+(n===1?" AKTIV NU":" AKTIVA NU")));
+ ids.slice(0,Math.max(5,Math.min(n,15))).forEach(id=>{const r=mkE("div",null,"ml2"),l=mkE("div",null,"ml2l"),nn=mkE("div",PA[id].name.toUpperCase(),"ml2n");
+  nn.dataset.u=id;l.append(nn,mkE("div",seenTxt(id),"ml2s"));r.append(mkE("span",null,"ad"+(isAct(id)?"":" off")),l,frEl(id));el.appendChild(r)});
+ el.appendChild(btnE("VISA ALLA ("+Object.keys(PA).length+")",openPlayers));
+ if(!acct())el.appendChild(mkE("p","LOGGA IN FÖR ATT LÄGGA TILL VÄNNER."));
+}
+function renderCard(){
+ const el=$("ucard"),id=ucId;el.innerHTML="";el.classList.remove("hide");
+ const b=mkE("div",null,"box"),a=accName(id);
+ b.appendChild(mkE("p",(el.dataset.n||a||"?").toUpperCase()));
+ if(a){const u=mkE("p","ANVÄNDARE: ");const s=mkE("span",a);s.style.textTransform="none";u.appendChild(s);b.append(u,mkE("p",seenTxt(id)),frEl(id))}
+ else b.appendChild(mkE("p",paOk?"SPELAR UTAN KONTO.":"LADDAR..."));
+ b.append(mkE("br"),btnE("STÄNG",closeCard,"sm"));el.appendChild(b);
+}
+function closeCard(){ucId="";$("ucard").classList.add("hide")}
+document.addEventListener("click",e=>{
+ if(e.target===$("ucard"))return closeCard();
+ const t=e.target.closest&&e.target.closest("[data-u]");if(!t||!db)return;
+ e.stopPropagation();ucId=t.dataset.u;
+ $("ucard").dataset.n=t.dataset.n||(t.firstChild&&t.firstChild.textContent)||"";renderCard();
+ if(!PA[ucId]){const id=ucId;db.doc("players/"+id).get().then(sn=>{if(sn.exists){const v=sn.data();PA[id]={name:String(v.name||"?"),seen:v.seen||0};if(ucId===id)renderCard()}}).catch(()=>{})}
+},true);
 function setupSocial(){
  const n0=aName(),pr=db.doc("players/"+meId);pr.get().then(sn=>sn.exists?pr.update({name:n0,nk:String(n0).toLowerCase()}):pr.set({name:n0,nk:String(n0).toLowerCase(),t:Date.now(),lineup:{}})).catch(()=>{});
- pr.onSnapshot(sn=>{if(sn.exists){MYL=(sn.data().lineup)||{};if(onProf)renderSquad()}},e=>{});
+ let ml0="";pr.onSnapshot(sn=>{if(sn.exists){MYL=(sn.data().lineup)||{};const j=JSON.stringify(MYL);if(j!==ml0){ml0=j;if(onProf)renderSquad()}}},e=>{});
  db.collection("players/"+meId+"/trophies").limit(200).onSnapshot(sn=>{TR=sn.docs.map(d=>d.data());if(onProf)renderCab()},e=>{});
  ["mypage"].forEach(i=>$(i).classList.remove("hide"));
- db.collection("friendships").where("u","array-contains",meId).limit(200).onSnapshot(sn=>{FR=sn.docs.map(d=>({id:d.id,...d.data()}));renderNotes();if(onProf)renderProf();if(plOpen)renderPl();if(onPl)plRender()},e=>{});
+ db.collection("friendships").where("u","array-contains",meId).limit(200).onSnapshot(sn=>{FR=sn.docs.map(d=>({id:d.id,...d.data()}));renderNotes();if(onProf)renderProf();if(plOpen)renderPl();if(onPl)plRender();renderPlBox();if(ucId)renderCard()},e=>{});
  db.collection("invites").where("to","==",meId).limit(50).onSnapshot(sn=>{INV=sn.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.st==="new");renderNotes()},e=>{});
  db.collection("players/"+meId+"/games").limit(1000).onSnapshot(sn=>{GM=sn.docs.map(d=>({id:d.id,...d.data()}));GML=true;if(onProf)renderProf();if(LASTDOCS.length)renderMine(LASTDOCS)},e=>{});
  db.collection("leagues").where("u","array-contains",meId).limit(30).onSnapshot(sn=>renderLgl(sn.docs),e=>{});
@@ -1326,7 +1395,7 @@ function plRender(){
  const el=$("pll");el.innerHTML="";
  if(!PLD.length){el.textContent="INGA SPELARE HITTADES.";return}
  if(!acct())el.appendChild(mkE("p","LOGGA IN FÖR ATT SKICKA VÄNFÖRFRÅGNINGAR."));
- PLD.forEach(p=>{const r=mkE("div",null,"ml");r.appendChild(mkE("span",String(p.name||"?").toUpperCase()));
+ PLD.forEach(p=>{const r=mkE("div",null,"ml"),on=Date.now()-(p.seen||0)<ACT_MS;r.appendChild(mkE("i",null,"ad"+(on?"":" off")));r.appendChild(mkE("span",String(p.name||"?").toUpperCase()+(on?" · AKTIV":"")));
   if(p.id===meId)r.appendChild(mkE("span","DU"));
   else if(acct()){const f=FR.find(x=>x.u.includes(p.id));
    if(!f)r.appendChild(btnE("LÄGG TILL",()=>plAdd(p)));
@@ -1860,7 +1929,7 @@ async function reportGroup(tc,k,win,wo,n,sc0){
   const u={["gm."+gk+".w"]:win,["gm."+gk+".sc"]:sc,["gm."+gk+".ft"]:Date.now()};if(wo)u["gm."+gk+".wo"]=true;
   await tr.update(u)}catch(x){console.error(x);if((n||0)<6)setTimeout(()=>reportGroup(tc,k,win,wo,(n||0)+1,sc0),800+Math.random()*2500)}
 }
-function grpHtml(t,nmo){
+function grpHtml(t,nmo,nms){
  const J=!!t.jul;let x=J?'<div style="display:flex;gap:6px;margin-bottom:8px"><button class="kv'+(jview==="t"?" on":"")+'" data-jv="t">TABELL</button><button class="kv'+(jview==="r"?" on":"")+'" data-jv="r">RESULTAT</button></div>':"<p>GRUPPSPEL</p>";const gm=t.gm||{};
  if(J&&jview==="r"){
   const L=Object.keys(gm).filter(k=>gm[k].w).sort((a,b)=>(gm[b].ft||0)-(gm[a].ft||0));
@@ -1872,7 +1941,7 @@ function grpHtml(t,nmo){
  const cs='style="grid-template-columns:1.6em 1fr 2.4em 2.4em 2.4em 3em'+(J?" 2.4em":"")+'"';
  Object.keys(t.g).sort().forEach(gn=>{
   x+=(J?"":"<p>GRUPP "+gn+"</p>")+'<div class="tb hd" '+cs+"><span>#</span><span>SPELARE</span><span>SM</span><span>V</span><span>F</span><span>MS</span>"+(J?"<span>P</span>":"")+"</div>";
-  standings(t,gn).forEach((r,i)=>{x+='<div class="tb" '+cs+"><span>"+(i+1)+"</span><span>"+(i<t.ga?"▶ ":"")+nmo(r.id)+"</span><span>"+r.sm+"</span><span>"+r.v+"</span><span>"+r.f+"</span><span>"+(r.gf-r.ga)+"</span>"+(J?"<span>"+r.v*2+"</span>":"")+"</div>"});
+  standings(t,gn).forEach((r,i)=>{x+='<div class="tb" '+cs+"><span>"+(i+1)+"</span><span>"+(i<t.ga?"▶ ":"")+nms(r.id)+"</span><span>"+r.sm+"</span><span>"+r.v+"</span><span>"+r.f+"</span><span>"+(r.gf-r.ga)+"</span>"+(J?"<span>"+r.v*2+"</span>":"")+"</div>"});
   if(J)x+="<p>DINA MATCHER</p>";
   Object.keys(gm).filter(k=>gm[k].g===gn&&(!J||gm[k].a===meId||gm[k].b===meId)).forEach(k=>{const e=gm[k],c=e.sc||{},P=PUBM["G"+k];x+='<div class="ml gm"><div class="mg"><span class="nm">'+nmo(e.a)+"</span>"+dotH(P,e.a)+'<span class="nm">'+nmo(e.b)+"</span>"+dotH(P,e.b)+(e.w?'<span class="sc2">'+(c[e.a]||0)+"–"+(c[e.b]||0)+(e.w==="DL"?" INGEN VINNARE":" 🏆 "+nmo(e.w))+"</span>":"")+"</div>"+tvBtn(t,"G"+k,e)+"</div>"})});
  return x}
@@ -2186,7 +2255,7 @@ function kGoals(P,id){if(!P||!P.p||!P.r)return"";const i=P.p.indexOf(id);if(i<0)
 function kRow(t,e,P,side,big){
  const id=side?e.b:e.a;if(!id||id==="DL")return"<div class=\"kr\"><span class=\"kn\" style=\"color:var(--mu)\">—</span></div>";
  const st=!e.w?"":(e.w===id?" w":" l"),sc=(e.w||(P&&P.r&&P.r.length))?kGoals(P,id):"";
- return"<div class=\"kr"+st+"\">"+flS(t,id,big?18:12,big?12:8)+"<span class=\"kn\">"+esc(String(((t.pl||{})[id]||{}).n||"?"))+(big&&id===meId?"<i class=\"you\">DU</i>":"")+"</span><span>"+sc+"</span></div>"}
+ return"<div class=\"kr"+st+"\">"+flS(t,id,big?18:12,big?12:8)+"<span class=\"kn\"><span"+uAttr(id)+">"+esc(String(((t.pl||{})[id]||{}).n||"?"))+"</span>"+(big&&id===meId?"<i class=\"you\">DU</i>":"")+(big?uSub(id,((t.pl||{})[id]||{}).n):"")+"</span><span>"+sc+"</span></div>"}
 function kCard(t,k){const e=(t.m||{})[k]||{},P=PUBM[k]||null;
  return"<div class=\"kc\"><div class=\"krs\">"+kRow(t,e,P,0,1)+kRow(t,e,P,1,1)+"</div><div class=\"tvs\">"+tvBtn(t,String(k),e)+"</div></div>"}
 function kTree(t,R2){
@@ -2216,7 +2285,7 @@ function juList(t,my,jw2,act,nameOf){
  const byN=(x,y)=>nm(x).localeCompare(nm(y));A.sort(byN);B.sort(byN);C.sort(byN);
  const H=(txt,hot)=>{const h=mkE("p",txt);if(hot)h.style.color="var(--ac)";act.appendChild(h)};
  const row=(k,sub,chip,btn)=>{const r=mkE("div",null,"ml2"),l=mkE("div",null,"ml2l");
-  l.appendChild(mkE("div","MOT "+nm(k),"ml2n"));if(sub)l.appendChild(mkE("div",sub,"ml2s"));r.appendChild(l);
+  {const d=mkE("div","MOT "+nm(k),"ml2n");uMark(d,op(k),nameOf(op(k)));l.appendChild(d)}if(sub)l.appendChild(mkE("div",sub,"ml2s"));r.appendChild(l);
   if(chip)r.appendChild(mkE("i",chip[0],"tch"+(chip[1]?" on":"")));
   if(btn)r.appendChild(btnE(btn,()=>playTour("G"+k)));act.appendChild(r)};
  const S=standings(t,"A"),pos=S.findIndex(r=>r.id===meId);
@@ -2234,7 +2303,7 @@ function renderTour(){
  tourAI(tdata);watchMine(tdata);
  if(tdata.swc&&tdata.st==="lobby"&&Date.now()>=tdata.swc.s&&tdata.u.includes(meId)&&!aiSet["st"+tcode]){aiSet["st"+tcode]=1;autoStartCup(tdata,tcode)}
  if(tdata.gs&&tdata.ph==="g"&&Object.keys(tdata.gm||{}).length&&Object.values(tdata.gm).every(e=>e.w)&&!tdata.jul&&!aiSet["adv"+tcode]){aiSet["adv"+tcode]=1;advanceGroups(tdata)}
- const t=tdata,pl=t.pl||{},sz=t.sz,m=t.m||{},nmo=id=>id&&id!=="DL"?esc((pl[id]||{}).n||"?"):"—",fl=id=>(id&&pl[id]&&FL[pl[id].t])?flagSvg(pl[id].t):"";
+ const t=tdata,pl=t.pl||{},sz=t.sz,m=t.m||{},nmo=id=>id&&id!=="DL"?"<span"+uAttr(id)+">"+esc((pl[id]||{}).n||"?")+"</span>":"—",nms=id=>nmo(id)+uSub(id,(pl[id]||{}).n),fl=id=>(id&&pl[id]&&FL[pl[id].t])?flagSvg(pl[id].t):"";
   const ch=(v,on)=>"<i class=\"tch"+(on?" on":"")+"\" style=\"font-style:normal\">"+v+"</i>";
  let rows="<span>SPELARE</span><span>"+ch(t.mx&&t.st==="lobby"?tsz2(t):sz)+"</span><span>FORMAT</span><span>"+ch(t.jul?"SERIE, DUBBLA MÖTEN":t.gs?"GRUPPSPEL + SLUTSPEL":"SLUTSPEL")+"</span>";
  if(t.gs&&!t.jul)rows+="<span>GRUPPER</span><span>"+ch(t.mx&&t.st==="lobby"?(tsz2(t)/4)+" GRUPPER":sz/t.gz+" GRUPPER")+ch(t.ga+" VIDARE")+"</span>";
@@ -2242,9 +2311,9 @@ function renderTour(){
  else rows+="<span>STATUS</span><span>"+(t.st==="run"?ch("PÅGÅR",1)+ch(t.jul?"SERIESPEL":t.gs&&t.ph==="g"?"GRUPPSPEL":"SLUTSPEL"):ch("AVSLUTAD",1))+"</span>";
  $("tinfo").innerHTML="<div class=\"ti\">"+(t.name?esc(t.name):"TURNERING")+"</div><div class=\"ttb\">"+rows+"</div><div class=\"tdl hide\" id=\"tcb\"><div id=\"tcl\" style=\"color:var(--mu)\"></div><div class=\"tbig\" id=\"tct\"></div><div id=\"tcn\"></div></div>";tclkSet();
  let x="";
- if(t.st==="lobby")x=t.u.map(id=>"<div class=\"ml\"><span>"+nmo(id)+"</span>"+fl(id)+"</div>").join("");
+ if(t.st==="lobby")x=t.u.map(id=>"<div class=\"ml\"><span>"+nms(id)+"</span>"+fl(id)+"</div>").join("");
  else if(!(t.gs&&t.ph==="g"))x+=kHtml(t);
- if(t.gs&&t.st!=="lobby")x+=grpHtml(t,nmo);
+ if(t.gs&&t.st!=="lobby")x+=grpHtml(t,nmo,nms);
  const ksc0=$("tbody").querySelector(".ksc"),kscL=ksc0?ksc0.scrollLeft:0;
  $("tbody").innerHTML=x;{const k2=$("tbody").querySelector(".ksc");if(k2)k2.scrollLeft=kscL}
  [...$("tbody").querySelectorAll("button[data-kv]")].forEach(b=>b.onclick=()=>{kview=b.dataset.kv;ls("kview",kview);renderTour()});
