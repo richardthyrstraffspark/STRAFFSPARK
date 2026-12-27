@@ -185,27 +185,28 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
 #ucard{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
 #ucard.hide{display:none}#ucard .box{width:100%;max-width:320px;text-align:center;overflow-wrap:anywhere}
 #apw{color:#f03e3e;font-size:8px;min-height:1.7em}#apm{font-size:8px;min-height:1.7em}
+#top{gap:9px;margin-bottom:10px}#top>.box{margin:0;min-width:0;padding:8px 5px;font-size:7px;overflow-wrap:anywhere}#top>.box:only-child,#top>.hide+.box{grid-column:1/-1}#top .hide{display:none}
+#top .ti{font-size:8px;line-height:1.6}#top .tch{font-size:7px;display:inline-block}#top button{font-size:8px;padding:8px 4px;margin:4px 0 0;max-width:100%}#top .tbig{font-size:13px;letter-spacing:0}#top .tdl{margin:4px 0;padding:6px 2px;font-size:7px}#jul{border-top:2px dotted var(--mu);padding-top:8px}#jul p{display:none}
+#pmenu button{display:flex;justify-content:space-between;width:100%;margin:0 0 10px;background:var(--card);color:var(--fg)}#pmenu.hide,#prof [data-s].hide{display:none}
 </style>
 </head>
 <body>
 <main>
 <h1>STRAFFSPARK</h1>
 <div id="lobby">
- <div class="box hide" id="nt" style="border-color:var(--ac)"></div>
- <div class="box hide" id="swc"></div>
- <div class="box hide" id="jul"></div>
+ <div class="g2" id="top"><div class="box" id="serie"><div class="ti">STRAFFSPARKS&shy;LIGAN</div><p><i class="tch on" style="font-style:normal">KOMMER SNART</i></p><div id="jul" class="hide"></div></div>
+ <div class="box hide" id="swc"></div></div>
  <div class="tvf" id="ttv"><div class="tvscr"><div id="ttx" class="nofix"></div></div><div id="ttin"><label for="ttn">SIDA</label><input id="ttn" maxlength="3" inputmode="numeric" placeholder="100" autocomplete="off"></div><div id="ttadm" class="hide"></div></div>
- <div class="box"><p>MINA MATCHER</p><div id="ml">INGA ÄNNU</div></div>
- <div class="box hide" id="plbox"></div>
- <div class="box hide" id="chadm"></div>
- <div class="box hide" id="apadm"></div>
+ <div class="box hide" id="nt" style="border-color:var(--ac)"></div>
  <div class="box hide" id="iab"><p>⚠ DU HAR ÖPPNAT SIDAN I EN APP-WEBBLÄSARE (T.EX. INSTAGRAM). DEN KOMMER INTE IHÅG DIG, SÅ DU KAN BLI TVÅ SPELARE. ÖPPNA LÄNKEN I CHROME ELLER SAFARI I STÄLLET.</p><button id="iabc">KOPIERA LÄNK</button><button id="iabg" class="hide">ÖPPNA I CHROME</button></div>
  <div class="box hide" id="inv"><p id="invt"></p><p id="invn" class="hide" style="color:var(--ac)">NY HÄR? SKAPA ETT KONTO ELLER LOGGA IN HÄR UNDER FÖRST. DÅ ÄR DU ALLTID SAMMA SPELARE, ÄVEN I ANDRA WEBBLÄSARE. DU KAN OCKSÅ GÅ MED UTAN KONTO.</p><p>VÄLJ NAMN OCH LAG HÄR UNDER, OCH TRYCK SEDAN:</p><button id="invgo">GÅ MED</button></div>
  <div class="box hide" id="myturn"></div>
  <div class="g2" id="act"></div>
  <div class="box hide" id="tpanel"><p>NAMN</p><input id="tnm" maxlength="20" placeholder="NAMN (VALFRITT)" style="width:14em"><p>SPELARE</p><div id="tz"></div><div id="tg"></div><button id="tmk">SKAPA TURNERING</button><button class="sm" id="tpx">AVBRYT</button></div>
  <div id="err"></div>
+ <div class="box"><p>MINA MATCHER</p><div id="ml">INGA ÄNNU</div></div>
  <div class="box"><p>MINA TURNERINGAR</p><div id="tl">INGA ÄNNU</div></div>
+ <div class="box hide" id="plbox"></div>
  <div class="box" id="npbox"><p>NOTISINSTÄLLNINGAR</p>
   <p class="hide" id="nth" style="font-size:8px"></p><button class="hide" id="ntb">SLÅ PÅ NOTISER</button>
   <p style="font-size:8px">VÄLJ VAD DU VILL FÅ NOTISER OM. VALEN GÄLLER ALLA DINA ENHETER, MEN NOTISER MÅSTE SLÅS PÅ PÅ VARJE ENHET.</p>
@@ -226,12 +227,14 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
   <p id="agl">ELLER</p><button id="agg">GOOGLE</button>
   <div id="aerr" style="color:#f03e3e"></div>
  </div></div>
- <div class="at hide" id="mypage" style="margin-bottom:12px"><button id="prbtn">MIN SIDA: STATISTIK OCH VÄNNER</button></div>
+ <div class="at hide" id="mypage" style="margin-bottom:12px"><button id="prbtn">MIN SIDA</button></div>
  <div class="box hide" id="lgbox"><p>LIGA</p><input id="lgn" maxlength="14" placeholder="LIGANS NAMN"><div id="lgd"></div><button id="lgmk">SKAPA LIGA</button><p>LIGAKOD</p><input id="lci" maxlength="5" placeholder="KOD"><button id="lgjn">GÅ MED</button></div>
  <div class="box hide" id="lgl"><p>MINA LIGOR</p><div id="lgm">INGA ÄNNU</div></div>
  <div class="box" id="gst"><p>I SPELET JUST NU</p><div id="gstn">LADDAR...</div><div id="plst" class="hide"></div></div>
  <div class="box" id="nmbox"><p>DITT NAMN</p><input id="nm" maxlength="10" placeholder="NAMN"><div id="mtm" class="hide"></div></div>
- <div style="font-size:7px;color:var(--mu)">VERSION 2026-12-26 · SPELARE1</div>
+ <div class="box hide" id="chadm"></div>
+ <div class="box hide" id="apadm"></div>
+ <div style="font-size:7px;color:var(--mu)">VERSION 2026-12-27 · LAYOUT1</div>
  <div class="box hide" id="lout"><div class="ml2"><div class="ml2l"><div class="ml2n wr" id="loutt"></div></div><button id="lob" class="dn">LOGGA UT</button></div></div>
 </div>
 <div id="tour" class="hide">
@@ -244,11 +247,12 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <button class="sm" id="tbk">TILLBAKA</button>
 </div>
 <div id="prof" class="hide">
- <div class="box" id="pinfo"></div>
- <div class="box" id="ph2h"></div>
- <div class="box" id="ptr"></div>
- <div class="box" id="psq"></div>
- <div class="box" id="pfr"><p>VÄNNER</p><div id="pfl"></div><p>LÄGG TILL VÄN</p><input id="fnm" maxlength="16" placeholder="ANVÄNDARNAMN" autocapitalize="none"><button id="fad">LÄGG TILL</button></div>
+ <div id="pmenu"></div>
+ <div class="box" data-s="stat" id="pinfo"></div>
+ <div class="box" data-s="stat" id="ph2h"></div>
+ <div class="box" data-s="pris" id="ptr"></div>
+ <div class="box" data-s="skytt" id="psq"></div>
+ <div class="box" data-s="vanner" id="pfr"><p>VÄNNER</p><div id="pfl"></div><p>LÄGG TILL VÄN</p><input id="fnm" maxlength="16" placeholder="ANVÄNDARNAMN" autocapitalize="none"><button id="fad">LÄGG TILL</button></div>
  <div id="pmsg" style="color:#f03e3e;min-height:1.7em"></div>
  <button class="sm" id="pbk">TILLBAKA</button>
 </div>
@@ -1128,7 +1132,7 @@ async function handleInvite(kind,c){
   if(kind==="m"&&d.p[1]){$("err").textContent="MATCHEN ÄR REDAN FULL.";return}
   if(kind==="t"&&(d.st!=="lobby"||d.u.length>=(d.mx||d.sz))){$("err").textContent="TURNERINGEN ÄR FULL ELLER HAR STARTAT.";return}
   if(kind==="l"&&d.st!=="lobby"){$("err").textContent="LIGAN HAR REDAN STARTAT.";return}
-  invite={kind,c};$("inv").classList.remove("hide");if(!acct()){$("invn").classList.remove("hide");$("inv").after($("acc"));$("accf").classList.remove("hide")}{const an=acct()?$("inv"):$("acc");an.after($("nmbox"));if(!acct())$("nmbox").after($("teambox"))}
+  invite={kind,c};$("inv").classList.remove("hide");if(!acct()){$("invn").classList.remove("hide");$("inv").after($("acc"));$("accf").classList.remove("hide")}{const an=acct()?$("inv"):$("acc");an.after($("nmbox"));$("nmbox").classList.remove("hide");if(!acct())$("nmbox").after($("teambox"))}
   $("invt").textContent=kind==="m"?"DU ÄR INBJUDEN TILL EN MATCH AV "+String((d.n||[])[0]||"EN SPELARE").slice(0,12):kind==="t"?(d.name?"DU ÄR INBJUDEN TILL TURNERINGEN "+String(d.name).slice(0,20)+" MED "+d.sz+" SPELARE":"DU ÄR INBJUDEN TILL EN TURNERING MED "+d.sz+" SPELARE"):"DU ÄR INBJUDEN TILL LIGAN "+String(d.name||"").slice(0,14)}
  catch(e){console.error(e)}
 }
@@ -1151,7 +1155,7 @@ function renderAcc(){
  else{t.textContent="DU SPELAR UTAN KONTO. MED KONTO ÄR DU ALLTID SAMMA SPELARE, ÄVEN I ANDRA WEBBLÄSARE.";btn("LOGGA IN / SKAPA KONTO",()=>$("accf").classList.toggle("hide"))}
 }
 function initAccount(){
- renderAcc();if(acct()){setupSocial();$("pinfo").after($("teambox"));$("mtm").classList.remove("hide");renderSw()}startGlobal();startPlayers();const u=fbAuth.currentUser;
+ renderAcc();if(acct()){setupSocial();[["nmbox","namn"],["teambox","namn"],["npbox","notiser"]].forEach(([i,k])=>{const e=$(i);e.dataset.s=k;e.classList.add("hide");$("pmsg").before(e)});renderSw()}startGlobal();startPlayers();const u=fbAuth.currentUser;
  if(u&&!u.isAnonymous&&!$("nm").value)$("nm").value=String(u.displayName||(u.email||"").split("@")[0]||"").toUpperCase().slice(0,10);
  if(inApp){$("agg").classList.add("hide");$("agl").classList.add("hide")}
  $("auc").onclick=async()=>{const n=$("au").value.trim().toLowerCase(),p=$("ap").value;
@@ -1269,7 +1273,10 @@ async function recordGame(c,m){
 }
 function h2h(){const m={};GM.forEach(g=>{if(!g.acc)return;const o=m[g.opp]||(m[g.opp]={name:g.oppName,v:0,f:0,l:[]});o.name=g.oppName;if(g.win)o.v++;else o.f++;o.l.push(g)});
  return Object.keys(m).map(id=>({id,...m[id]})).sort((a,b)=>(b.v+b.f)-(a.v+a.f))}
-function openProfile(){$("lobby").classList.add("hide");$("prof").classList.remove("hide");onProf=true;pmsg("");renderProf()}
+let pSub="";
+function psub(k){pSub=k;document.querySelectorAll("#prof [data-s]").forEach(e=>e.classList.toggle("hide",e.dataset.s!==k));const m=$("pmenu");m.classList.toggle("hide",!!k);m.innerHTML="";
+ [["skytt","MINA STRAFFSKYTTAR"],["pris","PRISSKÅP"],["stat","STATISTIK OCH MÖTEN"],["vanner","VÄNNER"],["notiser","NOTISER"],["namn","NAMN OCH LAG"]].forEach(([v,t])=>{const b=btnE(t,()=>psub(v));b.appendChild(mkE("span","▸"));m.appendChild(b)});pmsg("");window.scrollTo(0,0)}
+function openProfile(){psub("");$("lobby").classList.add("hide");$("prof").classList.remove("hide");onProf=true;pmsg("");renderProf()}
 function closeProf(){onProf=false;$("prof").classList.add("hide");$("lobby").classList.remove("hide")}
 function renderProf(){
  const n=GM.length,v=GM.filter(g=>g.win).length,me=esc(String(aName()).toUpperCase());
@@ -1414,7 +1421,7 @@ let plT=null;
 $("plq").oninput=()=>{clearTimeout(plT);plT=setTimeout(()=>plLoad($("plq").value),400)};
 $("plq").onkeydown=e=>{if(e.key==="Enter"){clearTimeout(plT);plLoad($("plq").value)}};
 $("pls").onclick=()=>plLoad($("plq").value);$("plb").onclick=closePlayers;
-$("prbtn").onclick=openProfile;$("pbk").onclick=closeProf;$("fad").onclick=addFriend;$("lgmk").onclick=mkLeague;$("lgjn").onclick=()=>joinLeague($("lci").value);$("lgbk").onclick=leaveLeague;renderLgd();
+$("prbtn").onclick=openProfile;$("pbk").onclick=()=>pSub?psub(""):closeProf();$("fad").onclick=addFriend;$("lgmk").onclick=mkLeague;$("lgjn").onclick=()=>joinLeague($("lci").value);$("lgbk").onclick=leaveLeague;renderLgd();
 const isAI=id=>String(id||"").startsWith("AI_");
 const FIRSTN=["ALEX","MARCO","JONAS","LUCAS","OMAR","DIEGO","HUGO","LEO","NICO","ELIAS","FELIX","IVAN","MATEO","SAMI","KARL"],LASTN=["ANDERSEN","ROSSI","MULLER","SILVA","DUBOIS","NOVAK","KHAN","BERG","LOPEZ","HAYES","TANAKA","ESPOSITO","OKAFOR","JANSEN"];
 function aiEnt(i){if(i<22)return{n:BOTS[i],t:"BOT"};const r=seeded("ai"+i);return{n:FIRSTN[Math.floor(r()*FIRSTN.length)]+" "+LASTN[Math.floor(r()*LASTN.length)]+" (AI)",t:TEAMS[Math.floor(r()*TEAMS.length)]}}
@@ -1566,7 +1573,7 @@ async function renderJul(){
  let t=null,ok=false;try{const sn=await db.doc("tournaments/JUL26").get();ok=true;if(sn.exists)t=sn.data()}catch(e){}
  if(seq!==julSeq)return;
  if(!ok)return;
- if(!t||!t.jul){el.classList.add("hide");return}
+ if(!t||!t.jul||t.st==="done"){el.classList.add("hide");return}
  const now=Date.now(),lob=t.st==="lobby",inn=t.u.includes(meId),ch=(v,on)=>'<i class="tch'+(on?" on":"")+'" style="font-style:normal">'+v+"</i>";
  el.innerHTML="";el.classList.remove("hide");
  el.appendChild(mkE("div","STRAFFSPARK JULSERIE 2026","ti"));
