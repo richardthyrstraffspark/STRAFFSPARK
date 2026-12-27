@@ -137,7 +137,7 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
 #mclk{font-size:8px;margin:-4px 0 10px}
 
 #ttv{margin-bottom:10px}
-#ttx{background:#000;color:#fff;font-family:'VT323',ui-monospace,Menlo,monospace;font-size:21px;line-height:1.15;letter-spacing:0;padding:6px 8px 0;min-height:400px;text-align:center}
+#ttx{background:#000;color:#fff;font-family:'VT323',ui-monospace,Menlo,monospace;font-size:21px;line-height:1.15;letter-spacing:0;padding:6px 8px 0;min-height:0;text-align:center}
 #ttx .fit{white-space:nowrap;overflow:hidden}
 #ttx .y{color:#ff0}#ttx .c{color:#0ff}#ttx .w{color:#fff}
 #ttx .bn{background:#00f;color:#fff;line-height:1.1;padding:0 6px;margin:2px 0 14px;text-align:left;letter-spacing:.03em}
@@ -235,7 +235,7 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <div class="box" id="nmbox"><p>DITT NAMN</p><input id="nm" maxlength="10" placeholder="NAMN"><div id="mtm" class="hide"></div></div>
  <div class="box hide" id="chadm"></div>
  <div class="box hide" id="apadm"></div>
- <div style="font-size:7px;color:var(--mu)">VERSION 2026-12-27 · LAYOUT2</div>
+ <div style="font-size:7px;color:var(--mu)">VERSION 2026-12-27 · LAYOUT3</div>
  <div class="box hide" id="lout"><div class="ml2"><div class="ml2l"><div class="ml2n wr" id="loutt"></div></div><button id="lob" class="dn">LOGGA UT</button></div></div>
 </div>
 <div id="tour" class="hide">
@@ -1681,7 +1681,7 @@ function ttPage(n){
  const I=swcInfo(Date.now()),nm="STRAFFSPARK CUP"+(I.n>=1?" "+roman(I.n):""),A=TTV.p201||{},B=TTV.p500||{},
   ah=String(A.h||"").trim()||"Senaste nytt",bh=String(B.h||"").trim()||"Information";
  if(n===100){const R=ttReg(),T=SWCT2||SWCT,fn=(T&&T.swc)?"STRAFFSPARK CUP "+roman(T.swc.n):nm;
-  return ttBig(100)+'<div class="y h">'+esc(R.h)+'</div>'+ttRl(101)+'<div class="c h">'+esc(ah)+'</div><div class="c it">'+ttLk(201)+'</div><div class="y h">HALL OF FAME</div>'+ttRl(331)+'<div class="c h">Följ '+esc(fn)+' live</div><div class="c">'+ttLk(377)+'</div>'+ttFt("a")}
+  return ttBig(100)+'<div class="y h">'+esc(R.h)+'</div>'+ttRl(101)+'<div class="c h">'+esc(ah)+'</div><div class="c it">'+ttLk(201)+'</div><div class="y h">HALL OF FAME</div>'+ttRl(331)+ttFt("a")}
  if(n===101){const t=SWCT,R=ttReg();let b=ttBar(101,"ANMÄLAN")+'<div class="y h it">'+esc(R.h)+'</div>';
   if(t&&t.swc){
    if(t.st==="lobby")b+='<div class="it">Anmälda '+t.u.length+' / '+capDen(t)+'</div><div class="it">Cupen startar '+ttWd(t.swc.s)+'</div>';
