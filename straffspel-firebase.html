@@ -235,7 +235,7 @@ button.go{margin:0;width:34px;height:30px;padding:0;font-size:10px;border-width:
  <div class="box" id="nmbox"><p>DITT NAMN</p><input id="nm" maxlength="10" placeholder="NAMN"><div id="mtm" class="hide"></div></div>
  <div class="box hide" id="chadm"></div>
  <div class="box hide" id="apadm"></div>
- <div style="font-size:7px;color:var(--mu)">VERSION 2026-12-27 · LAYOUT3</div>
+ <div style="font-size:7px;color:var(--mu)">VERSION 2026-12-30 · JULPOKAL2</div>
  <div class="box hide" id="lout"><div class="ml2"><div class="ml2l"><div class="ml2n wr" id="loutt"></div></div><button id="lob" class="dn">LOGGA UT</button></div></div>
 </div>
 <div id="tour" class="hide">
@@ -1876,13 +1876,59 @@ function drawCup(c,n){
  const tx=(s,y)=>{const w=s.length*4-1,x0=Math.floor((56-w)/2);for(let i=0;i<s.length;i++){const g=GL[s[i]];if(!g)continue;for(let a=0;a<5;a++)for(let b=0;b<3;b++)if(g[a*3+b]==="1")f(x0+i*4+b,y+a,1,1,"#3e2723")}};
  tx("STRAFFSPARK",58);tx("CUP "+roman(n),65);
 }
+function drawJul(c,v){
+ const f=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)},K="#000000",RD="#d62828",RD2="#a31621",GN="#1b7a35",GD="#0f5a26",WH="#ffffff",G="#fcc419",D="#e0a800",L="#fff3bf";
+ const rows=cupRows(CUPT).concat(cupRows(CUPB));
+ const base=(y0)=>rows.forEach((r,y)=>{if(y<y0)return;for(let q=0;q<r.length;q++){const k=r[q];if(k!=="."&&CUPC[k])f(q,y,1,1,CUPC[k])}});
+ const tx=(s,y)=>{const w=s.length*4-1,x0=Math.floor((56-w)/2);for(let i=0;i<s.length;i++){const g=GL[s[i]];if(!g)continue;for(let a=0;a<5;a++)for(let b=0;b<3;b++)if(g[a*3+b]==="1")f(x0+i*4+b,y+a,1,1,"#3e2723")}};
+ const spr=(x0,y0,P,col)=>{P.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!==".")for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)f(x0+i+a,y0+j+b,1,1,K)});P.forEach((r,j)=>{for(let i=0;i<r.length;i++){const k=r[i];if(k!==".")f(x0+i,y0+j,1,1,col[k])}})};
+ const dot=(x,y,col)=>f(x,y,2,2,col);
+ if(v===0){ // tomteluva på pokalen
+  base(8);
+  const C=[[31,39],[28,39],[25,37],[23,36],[21,36]];
+  const P=C.map(([x0,x1])=>".".repeat(x0-21)+"R".repeat(x1-x0+1));
+  spr(21,1,P,{R:RD});
+  spr(19,6,["WWWWWWWWWWWWWWWWWWWW","WWWWWWWWWWWWWWWWWWWW","WWWWWWWWWWWWWWWWWWWW"],{W:WH});
+  spr(38,3,["WWWW","WWWW","WWWW","WWWW"],{W:WH});
+  f(21,5,16,1,RD2);
+ }else if(v===1){ // stjärna, rosett och järnek
+  base(8);
+  const S=[".....G.....","....GGG....","....GGG....","GGGGGGGGGGG",".GGGGGGGGG.","..GGGGGGG..","...GGGGG...","...GGGGG...","..GGG.GGG..",".GG.....GG."];
+  spr(22,-1,S.map(r=>r),{G:G});f(26,2,2,2,L);
+  spr(19,34,["RRRR.........RRRR","RRRRR.......RRRRR","RRRRRRRRRRRRRRRRR","RRRRR.......RRRRR","RRRR....R....RRRR"].slice(0,3),{R:RD});
+  spr(26,33,["RRRR","RRRR","RRRR","RRRR"],{R:RD2});
+  [[9,49],[39,49]].forEach(([x,y])=>{spr(x,y,["GGGG.GGGG","GGGGGGGGG","GGG.G.GGG"],{G:GN});f(x+4,y+1,2,2,RD);f(x+3,y+2,1,1,RD)});
+ }else if(v===2){ // julgranen
+  base(44);
+  const T=[[3,11,5],[11,13,8],[20,16,11]];
+  T.forEach(([y0,h,m])=>{for(let r=0;r<h;r++){const w=Math.round(1+r*(m-1)/(h-1));f(28-w-1,y0+r,w*2+3,1,K)}f(28-m-1,y0+h,m*2+3,1,K)});
+  f(26,36,5,8,K);
+  T.forEach(([y0,h,m])=>{for(let r=0;r<h;r++){const w=Math.round(1+r*(m-1)/(h-1));f(28-w,y0+r,w*2+1,1,GN);f(28-w,y0+r,Math.max(1,w>>1),1,GD);if(r===h-1||r===h-2)f(28-w,y0+r,w*2+1,1,"#e8f1f8")}});
+  f(27,35,3,9,"#6d4c41");
+  spr(25,-2,["..G..","GGGGG",".GGG.","GG.GG"],{G:G});
+  [[24,10,RD],[31,16,G],[21,24,"#1c7ed6"],[32,26,RD],[26,29,G],[17,32,RD],[36,32,"#1c7ed6"],[28,19,WH],[26,6,"#1c7ed6"]].forEach(q=>dot(q[0],q[1],q[2]));
+ }else{ // snöglob
+  base(44);
+  const cx0=28,cy0=24,R=21;
+  for(let y=-R-1;y<=R+1;y++)for(let x=-R-1;x<=R+1;x++){const d=Math.sqrt(x*x+y*y);if(d<=R+1&&d>R-1&&cy0+y<=44)f(cx0+x,cy0+y,1,1,K);else if(d<=R-1&&cy0+y<44)f(cx0+x,cy0+y,1,1,y<-8?"#cfe9ff":"#bfe0fb")}
+  for(let y=34;y<44;y++)for(let x=-R;x<=R;x++){const d=Math.sqrt(x*x+(y-24)*(y-24));if(d<=R-1&&y>=36+Math.floor(Math.abs(x)/9))f(cx0+x,y,1,1,WH)}
+  const tier=(y0,h,w0)=>{for(let r=0;r<h;r++){const w=w0+2*r;f(28-(w-1)/2,y0+r,w,1,GN);f(28-(w-1)/2,y0+r,Math.max(1,(w-1)/4|0),1,GD)}};
+  tier(12,5,1);tier(17,6,3);tier(23,7,5);
+  f(27,30,3,7,"#6d4c41");f(26,8,5,4,G);f(27,6,3,2,G);f(27,9,3,1,L);
+  [[27,16,RD],[25,22,G],[31,25,"#1c7ed6"],[23,28,RD],[30,20,RD]].forEach(q=>f(q[0],q[1],2,2,q[2]));
+  [[12,14],[16,24],[41,18],[37,10],[44,28],[14,33],[33,22],[20,10],[39,34],[10,26]].forEach(q=>f(q[0],q[1],1,1,WH));
+  f(14,10,3,1,WH);f(12,12,1,3,WH);f(11,13,1,3,WH);
+ }
+ tx("JULSERIEN",58);tx("2026",65);
+}
+const JULP=1;
 function awardTrophy(id,o){if(!acct()||awd[id]||!db)return;awd[id]=1;db.doc("players/"+meId+"/trophies/"+id).set({...o,t:Date.now()}).catch(()=>{})}
 function renderCab(){
  const el=$("ptr");el.innerHTML="";el.appendChild(mkE("p","PRISSKÅP"));
  if(!TR.length){el.appendChild(mkE("div","INGA POKALER ÄNNU. VINN EN TURNERING ELLER LIGA!"));return}
  const g=mkE("div");g.style.cssText="display:flex;flex-wrap:wrap;gap:10px;justify-content:center";
  TR.slice().sort((a,b)=>(b.t||0)-(a.t||0)).forEach(o=>{const c=mkE("div");c.style.cssText="width:100px;font-size:7px;line-height:1.5";
-  const cv=document.createElement("canvas");cv.width=32;cv.height=40;cv.style.cssText="width:80px;height:100px;image-rendering:pixelated";if(o.st==="cup"){cv.width=56;cv.height=76;cv.style.cssText="width:112px;height:152px;image-rendering:pixelated";c.style.width="130px";try{drawCup(cv.getContext("2d"),o.n||1)}catch(e){}}else{try{drawTrophy(cv.getContext("2d"),o.st||0)}catch(e){}}
+  const cv=document.createElement("canvas");cv.width=32;cv.height=40;cv.style.cssText="width:80px;height:100px;image-rendering:pixelated";if(o.st==="cup"||o.st==="jul"){cv.width=56;cv.height=76;cv.style.cssText="width:112px;height:152px;image-rendering:pixelated";c.style.width="130px";try{if(o.st==="jul")drawJul(cv.getContext("2d"),JULP);else drawCup(cv.getContext("2d"),o.n||1)}catch(e){}}else{try{drawTrophy(cv.getContext("2d"),o.st||0)}catch(e){}}
   c.appendChild(cv);c.appendChild(mkE("div",String(o.title||"")));c.appendChild(mkE("div",String(o.detail||"")));g.appendChild(c)});
  el.appendChild(g);
 }
@@ -1967,7 +2013,7 @@ function renderTg(){
 }
 function renderTz(){renderTg();const el=$("tz");el.innerHTML="";[4,8,16,32,64].forEach(n=>{const b=document.createElement("button");b.textContent=n;b.style.opacity=tsz===n?1:.45;b.onclick=()=>{tsz=n;ls("tsz",String(n));renderTz()};el.appendChild(b)})}
 function renderTl(docs){TDOCS=docs;renderMine(LASTDOCS);const el=$("tl");el.innerHTML="";let n=0;
- docs.forEach(d=>{const t=d.data();if(!t||!t.u)return;n++;if(t.st==="done"&&t.win===meId)awardTrophy("t_"+d.id,t.swc?{st:"cup",n:t.swc.n,title:"STRAFFSPARK CUP "+roman(t.swc.n),detail:"VINNARE"}:{st:0,title:String(t.name||"TURNERING"),detail:t.sz+" SPELARE"});const r=mkE("div",null,"ml2"),L=mkE("div",null,"ml2l");L.appendChild(mkE("div",t.name||"TURNERING","ml2n"));L.appendChild(mkE("div",d.id+" · "+t.sz+" SPELARE","ml2s"));r.appendChild(L);r.appendChild(mkE("i",t.st==="lobby"?"LOBBY":t.st==="run"?"PÅGÅR":"KLAR","tch"+(t.st==="run"?" on":"")));r.appendChild(btnE("▸",()=>openTour(d.id),"go"));if(t.o===meId)r.appendChild(btnE("X",()=>delTour(d.id),"go dn"));el.appendChild(r)});
+ docs.forEach(d=>{const t=d.data();if(!t||!t.u)return;n++;if(t.st==="done"&&t.win===meId)awardTrophy("t_"+d.id,t.swc?{st:"cup",n:t.swc.n,title:"STRAFFSPARK CUP "+roman(t.swc.n),detail:"VINNARE"}:t.jul?{st:"jul",title:"STRAFFSPARK JULSERIE 2026",detail:"VINNARE"}:{st:0,title:String(t.name||"TURNERING"),detail:t.sz+" SPELARE"});const r=mkE("div",null,"ml2"),L=mkE("div",null,"ml2l");L.appendChild(mkE("div",t.name||"TURNERING","ml2n"));L.appendChild(mkE("div",d.id+" · "+t.sz+" SPELARE","ml2s"));r.appendChild(L);r.appendChild(mkE("i",t.st==="lobby"?"LOBBY":t.st==="run"?"PÅGÅR":"KLAR","tch"+(t.st==="run"?" on":"")));r.appendChild(btnE("▸",()=>openTour(d.id),"go"));if(t.o===meId)r.appendChild(btnE("X",()=>delTour(d.id),"go dn"));el.appendChild(r)});
  if(!n)el.textContent="INGA ÄNNU"}
 async function mkTour(){
  if(!db)return $("err").textContent=NOLOGIN;if(!hasName())return;ls("name",myName());
